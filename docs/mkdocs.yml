@@ -1,0 +1,154 @@
+site_name: Habit Pet
+site_description: Сервис трекинга привычек и микро-целей с real-time уведомлениями
+site_author: Habit Pet Team
+site_url: https://habit-pet.github.io/
+
+repo_name: habit-pet
+repo_url: https://github.com/YOUR_ORG/habit-pet
+edit_uri: edit/main/docs/
+
+docs_dir: pages
+site_dir: site
+
+theme:
+  name: material
+  language: ru
+  logo: assets/logo.svg
+  favicon: assets/favicon.png
+
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-night
+        name: Тёмная тема
+
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Светлая тема
+
+  features:
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.expand
+    - navigation.path
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - search.share
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+    - content.tooltips
+    - announce.dismiss
+
+  icon:
+    repo: fontawesome/brands/github
+    admonition:
+      note: octicons/tag-16
+      abstract: octicons/checklist-16
+      info: octicons/info-16
+      tip: octicons/squirrel-16
+      success: octicons/check-16
+      question: octicons/question-16
+      warning: octicons/alert-16
+      failure: octicons/x-circle-16
+      danger: octicons/zap-16
+      bug: octicons/bug-16
+      example: octicons/beaker-16
+      quote: octicons/quote-16
+
+plugins:
+  - search:
+      lang: ru
+      separator: '[\s\-,:!=\[\]()"`/]+|\.(?!\d)|&[lg]t;|(?!\b)(?=[A-Z][a-z])'
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - toc:
+      permalink: true
+      permalink_title: Ссылка на этот раздел
+      toc_depth: 3
+  - tables
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.betterem:
+      smart_enable: all
+  - pymdownx.caret
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.mark
+  - pymdownx.smartsymbols
+  - pymdownx.snippets
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+      combine_header_slug: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.tilde
+
+nav:
+  - Главная: index.md
+  - Быстрый старт:
+    - Установка: getting-started.md
+    - Конфигурация: configuration.md
+    - Миграции БД: migrations.md
+  - Архитектура:
+    - Обзор: architecture.md
+    - Модели данных: data-models.md
+    - Redis: sessions.md
+    - Nginx: nginx.md
+    - Технологии: tech-stack.md
+  - API:
+    - API Reference: api-reference.md
+  - Разработка:
+    - Тестирование: testing.md
+    - Frontend: frontend.md
+    - Contributing: contributing.md
+  - Фоновые задачи: background-tasks.md
+  - Эксплуатация:
+    - Настройка сервера (CD): server-setup.md
+    - Kubernetes: kubernetes.md
+    - CI/CD: ci-cd.md
+    - Безопасность: security.md
+    - Observability: observability.md
+    - Runbook: runbook.md
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/YOUR_ORG/habit-pet
+      name: GitHub репозиторий
+
+  version:
+    provider: mike
+
+extra_css:
+  - stylesheets/extra.css

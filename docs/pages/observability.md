@@ -45,6 +45,8 @@ Datasources (Prometheus, Loki, Jaeger) также provisioned и не требу
 
 **В проекте.** Принимает логи от Promtail и отдаёт их Grafana. Хранит данные в volume `loki_data`. Не нужно логировать в файлы или настраивать syslog — бэкенд пишет в stdout, Promtail подхватывает.
 
+**Лимиты ingestion:** 4 MB/s rate, 6 MB burst (из `loki-config.yml`). При высоком объёме логов (много запросов или verbose logging) может стать узким местом — Loki начнёт отклонять логи с 429. При необходимости увеличить `ingestion_rate_mb` и `ingestion_burst_size_mb`.
+
 **Связка с Grafana.** Loki — backend, Grafana — frontend. Запросы LogQL (например, `{service="backend"} |= "ERROR"`) исполняются в Loki, результаты рендерятся в Grafana. Grafana также умеет автоматически строить ссылки «перейти к логам» прямо с графика Prometheus (feature `traceToMetrics`).
 
 ---
@@ -67,7 +69,7 @@ Datasources (Prometheus, Loki, Jaeger) также provisioned и не требу
 
 **Для чего нужен.** Развязывает приложение от конкретного бэкенда трейсинга. Бэкенд шлёт трейсы в Collector, а уже Collector решает, куда их отправить (Jaeger, Tempo, Zipkin, облако). При смене бэкенда менять код приложения не нужно.
 
-**В проекте.** Принимает OTLP gRPC на порту `4317` и HTTP на `4318`. Pipeline: `otlp receiver → memory_limiter → batch → otlp/jaeger exporter`. Ограничение памяти 256 MiB, батч — 1024 спана или 1 секунда.
+**В проекте.** Принимает OTLP gRPC на порту `4317` и HTTP на `4318`. Pipeline: `otlp receiver → memory_limiter → batch → otlp/jaeger exporter`. Ограничение памяти 256 MiB, батч — 1024 спана или 1 секунда. Включён `debug` exporter с `verbosity: normal` — полезно при отладке трейсинга (выводит детали спанов в stdout коллектора).
 
 **Связка с Jaeger.** Collector — точка входа и маршрутизатор. Jaeger — финальное хранилище и UI. Бэкенд не знает о Jaeger напрямую.
 
@@ -209,7 +211,10 @@ rate(redis_keyspace_hits_total[5m])
 
 ## Дашборды Grafana
 
-**URL:** `http://localhost:3001` · **Логин:** `admin` / `admin` (сменить через `GF_SECURITY_ADMIN_PASSWORD`)
+**URL:** `http://localhost:3001`
+
+!!! warning "Сменить пароль"
+    По умолчанию логин/пароль — `admin/admin`. Задайте `GF_SECURITY_ADMIN_PASSWORD` в `.monitoring.env` перед продакшн-деплоем.
 
 Дашборды provisioned автоматически из `monitoring/grafana/dashboards/`.
 
@@ -374,6 +379,11 @@ exporters:   otlp/jaeger
 | `RedisDown` | `up{job="redis"} == 0` | 1m | critical |
 
 Для роутинга алертов в Slack / email — добавить `alertmanagers` в `prometheus.yml` и настроить Alertmanager.
+
+!!! note "Alertmanager не установлен"
+    В `monitoring/loki/loki-config.yml` указан `alertmanager_url: http://localhost:9093`, но Alertmanager не включён ни в Docker Compose, ни в K8s манифесты. При необходимости добавьте его как отдельный сервис. Без Alertmanager алерты генерируются Prometheus, но никуда не отправляются.
+
+Что делать при срабатывании алертов — см. [Operations Runbook](runbook.md).
 
 ---
 

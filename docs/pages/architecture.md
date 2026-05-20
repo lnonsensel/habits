@@ -133,9 +133,25 @@ notifications_crud_router = create_crud_router(
 
 | База | Назначение | Ключи |
 |---|---|---|
-| `db/0` | Кеш CRUD-ответов, сессии, rate limit, pub/sub | `habits:list:*`, `session:*`, `rate:*`, `sse:notifications:*` |
+| `db/0` | Кеш CRUD-ответов, сессии, distributed locks, rate limit, pub/sub | `habits:list:*`, `session:*`, `lock:*`, `rate:*`, `sse:notifications:*` |
 | `db/1` | Celery broker (очередь задач) | служебные Celery ключи |
 | `db/2` | Celery result backend | результаты задач |
+
+**Полная карта паттернов ключей в `db/0`:**
+
+| Паттерн | TTL | Сервис | Назначение |
+|---|---|---|---|
+| `{entity}:list:{filters}` | 60s | CacheService | Кеш списков CRUD |
+| `{entity}:item:{id}` | 300s | CacheService | Кеш отдельных объектов |
+| `session:{uuid}` | 7 дней (sliding) | SessionService | Данные пользовательской сессии |
+| `lock:{resource}` | 10–Ns | LockService | Distributed lock |
+| `rate:{type}:{ip}` | Размер окна | RateLimitService | Sliding window rate limit |
+| `sse:notifications:{user_id}` | — | PubSubService | SSE pub/sub канал |
+
+!!! warning "CacheService.invalidate_prefix — O(N)"
+    `invalidate_prefix` использует команду `KEYS {prefix}:*` — O(N) по числу ключей в Redis.
+    На небольших объёмах (staging) это незначительно. При тысячах ключей может блокировать Redis.
+    Для production рекомендуется перейти на `SCAN` или использовать отдельный Redis для кеша.
 
 ## Kubernetes — схема ресурсов
 

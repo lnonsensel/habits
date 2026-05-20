@@ -26,7 +26,8 @@ k8s/
 ├── base/                        # Базовые манифесты (переиспользуются в любом env)
 │   ├── namespace.yaml
 │   ├── configmap.yaml           # Нечувствительные переменные: хосты, порты
-│   ├── secret.yaml              # Пароли (в base64, не коммитить — в .gitignore)
+│   ├── sealed-secret.yaml       # Зашифрованный Secret (безопасно хранить в git)
+│   ├── cert-manager/            # ClusterIssuer для Let's Encrypt (staging + prod)
 │   ├── backend/
 │   │   ├── deployment.yaml      # Запуск FastAPI-контейнера
 │   │   └── service.yaml         # Внутренний адрес для других подов
@@ -208,12 +209,143 @@ kubectl delete namespace habit-pet-staging
 
 ## Безопасность секретов
 
-`k8s/base/secret.yaml` добавлен в `.gitignore`. В кластер секреты передаются вручную или через CI/CD.
+Секреты хранятся в git в виде зашифрованного `SealedSecret` — `k8s/base/sealed-secret.yaml`. Расшифровать может только Sealed Secrets Controller внутри кластера.
 
-Для продакшна рекомендуется один из вариантов:
+```bash
+# Зашифровать .secrets → sealed-secret.yaml
+make seal-secrets
 
-| Вариант | Описание |
-|---|---|
-| [Sealed Secrets](https://github.com/bitnami-labs/sealed-secrets) | Шифрует Secret ключом кластера, безопасно хранить в git |
-| [External Secrets Operator](https://external-secrets.io/) | Тянет секреты из Vault / AWS SSM / GCP Secret Manager |
-| CI/CD переменные | Секреты хранятся в GitLab/GitHub и применяются в pipeline |
+# Результат безопасно коммитить в git
+git add k8s/base/sealed-secret.yaml
+```
+
+Полный процесс установки и ротации секретов описан в [Security → Sealed Secrets](security.md#1-sealed-secrets).
+
+!!! warning "secret.yaml не коммитить"
+    `k8s/base/secret.yaml` (plain base64) добавлен в `.gitignore`. Это не защита — base64 не шифрование. Используйте только `sealed-secret.yaml`.
+
+---
+
+## Resource Limits
+
+Все компоненты имеют заданные CPU и Memory requests/limits в манифестах.
+
+| Компонент | CPU request | CPU limit | Mem request | Mem limit |
+|---|---|---|---|---|
+| `backend` | 100m | 500m | 128Mi | 512Mi |
+| `frontend` | 50m | 200m | 64Mi | 128Mi |
+| `postgres` | 100m | 500m | 256Mi | 1Gi |
+| `redis` | 50m | 200m | 64Mi | 256Mi |
+| `celery-worker` | 100m | 500m | 128Mi | 512Mi |
+| `celery-beat` | 50m | 200m | 64Mi | 256Mi |
+| `prometheus` | 100m | 500m | 256Mi | 512Mi |
+| `grafana` | 100m | 300m | 128Mi | 256Mi |
+| `loki` | 100m | 300m | 128Mi | 256Mi |
+| `jaeger` | 100m | 500m | 128Mi | 512Mi |
+| `otel-collector` | 50m | 200m | 64Mi | 128Mi |
+| `kube-state-metrics` | 50m | 200m | 64Mi | 128Mi |
+
+!!! tip "Для production увеличьте лимиты"
+    Текущие значения рассчитаны на staging. Backend и PostgreSQL в production потребуют как минимум в 2–4 раза больше памяти.
+
+---
+
+## Storage
+
+| Компонент | Base (PVC) | Staging patch |
+|---|---|---|
+| PostgreSQL | 5Gi | 2Gi (overlay/staging) |
+| Redis | 1Gi | — |
+
+Staging использует уменьшенный диск для экономии ресурсов: `k8s/overlays/staging/patches/postgres-storage.yaml`.
+
+---
+
+## Архитектурные особенности
+
+### Redis: стратегия Recreate
+
+Redis deployment использует `strategy: Recreate` (не Rolling Update):
+
+```yaml
+# k8s/base/redis/deployment.yaml
+strategy:
+  type: Recreate
+```
+
+**Причина:** Redis монтирует PVC с режимом `ReadWriteOnce` — диск можно подключить только к одному поду одновременно. Rolling Update создаёт новый под до удаления старого, что приводит к ошибке `Multi-Attach error for volume`.
+
+### Celery Beat: ровно 1 реплика
+
+Celery Beat также использует `Recreate` и всегда запускается в 1 экземпляре:
+
+```yaml
+# k8s/base/celery/beat-deployment.yaml
+replicas: 1
+strategy:
+  type: Recreate
+```
+
+**Причина:** несколько экземпляров Beat запустят периодические задачи несколько раз, что приведёт к дублированию уведомлений и streak-проверок.
+
+### Celery Worker: concurrency
+
+```yaml
+# k8s/base/celery/worker-deployment.yaml
+command: ["celery", "-A", "app.tasks.celery_app:celery_app",
+          "worker", "--loglevel=info", "--concurrency=4"]
+```
+
+Каждый pod воркера обрабатывает до 4 задач параллельно. При горизонтальном масштабировании (`replicas: N`) суммарный параллелизм = N × 4.
+
+### Frontend: только readinessProbe
+
+Backend имеет и `readinessProbe`, и `livenessProbe`. Frontend — **только** `readinessProbe`:
+
+```yaml
+# k8s/base/frontend/deployment.yaml
+readinessProbe:
+  httpGet:
+    path: /
+    port: 80
+# livenessProbe отсутствует
+```
+
+**Последствие:** если frontend-процесс зависнет, но порт 80 останется доступным — K8s не перезапустит под автоматически.
+
+---
+
+## Namespace мониторинга
+
+Компоненты мониторинга деплоятся в **отдельный namespace `habitpet`**, а не в `habit-pet-staging`:
+
+```
+k8s/base/monitoring/*.yaml  →  namespace: habitpet
+k8s/base/backend/*.yaml     →  namespace: habit-pet (через overlay)
+```
+
+При порт-форвардинге или kubectl командах используйте правильный namespace:
+
+```bash
+# Приложение
+kubectl get pods -n habit-pet-staging
+
+# Мониторинг
+kubectl get pods -n habitpet
+kubectl port-forward svc/grafana 3001:3000 -n habitpet
+kubectl port-forward svc/prometheus 9090:9090 -n habitpet
+```
+
+---
+
+## Grafana в Kubernetes
+
+!!! danger "Сменить пароль перед деплоем"
+    `k8s/base/monitoring/grafana.yaml` содержит Secret с дефолтным паролем `changeme`.
+    Перед применением манифестов замените его или используйте Sealed Secrets.
+
+```yaml
+# k8s/base/monitoring/grafana.yaml
+stringData:
+  admin-password: "changeme"   # ← заменить!
+```

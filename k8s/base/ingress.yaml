@@ -4,9 +4,22 @@ metadata:
   name: habit-pet-ingress
   namespace: habit-pet
   annotations:
+    # ── TLS ──────────────────────────────────────────────────────────
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+
+    # ── Rate limiting (ingress layer, defence-in-depth) ───────────────
+    # 20 req/s per IP; burst up to 5× before hard-429
+    nginx.ingress.kubernetes.io/limit-rps: "20"
+    nginx.ingress.kubernetes.io/limit-connections: "10"
+    nginx.ingress.kubernetes.io/limit-burst-multiplier: "5"
+
+    # ── Timeouts ─────────────────────────────────────────────────────
     nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
     nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
-    # SSE: disable buffering for /notifications/stream/
+
+    # ── SSE: disable buffering for /notifications/stream/ ────────────
     nginx.ingress.kubernetes.io/server-snippet: |
       location ~* ^/notifications/stream/ {
         proxy_buffering off;
@@ -17,6 +30,10 @@ metadata:
       }
 spec:
   ingressClassName: nginx
+  tls:
+    - hosts:
+        - habit-pet.staging.example.com  # replace with your domain
+      secretName: habit-pet-tls
   rules:
     - host: habit-pet.staging.example.com  # replace with your domain
       http:

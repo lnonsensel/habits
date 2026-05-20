@@ -1,0 +1,130 @@
+/* ============================================================
+   Habit Pet Documentation — Custom Styles
+   ============================================================ */
+
+/* ── Hero section on home page ── */
+.hero {
+  padding: 3rem 0 2rem;
+  text-align: center;
+}
+
+.hero-title {
+  font-size: 2.8rem;
+  font-weight: 800;
+  line-height: 1.2;
+  margin-bottom: 1rem;
+}
+
+.hero-subtitle {
+  font-size: 1.15rem;
+  opacity: 0.75;
+  margin-bottom: 2rem;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.hero-badges {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 2.5rem;
+}
+
+/* ── Feature grid ── */
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
+  margin: 2rem 0;
+}
+
+.feature-card {
+  background: var(--md-code-bg-color);
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.5rem;
+  padding: 1.25rem 1.5rem;
+  transition: border-color 0.15s;
+}
+
+.feature-card:hover {
+  border-color: var(--md-primary-fg-color);
+}
+
+.feature-card h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 0.5rem;
+}
+
+.feature-card p {
+  font-size: 0.875rem;
+  opacity: 0.8;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* ── Stack badge table ── */
+.md-typeset table:not([class]) {
+  font-size: 0.875rem;
+}
+
+/* ── Code block header ── */
+.md-typeset .highlight .filename {
+  background: var(--md-primary-fg-color);
+  color: white;
+  font-size: 0.8rem;
+  padding: 0.2rem 0.75rem;
+  border-radius: 0.25rem 0.25rem 0 0;
+}
+
+/* ── Admonition custom colours ── */
+:root {
+  --md-admonition-icon--warning: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2L1 21h22L12 2zm0 3.5l8.5 14.5H3.5L12 5.5zm-1 5v4h2v-4h-2zm0 6v2h2v-2h-2'/></svg>");
+}
+
+/* ── Navigation typography ── */
+.md-nav__title {
+  font-weight: 700;
+}
+
+/* ── Responsive tweaks ── */
+@media (max-width: 768px) {
+  .hero-title {
+    font-size: 2rem;
+  }
+  .feature-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Inline code ── */
+.md-typeset code {
+  border-radius: 3px;
+}
+
+/* ── Table alignment ── */
+.md-typeset table:not([class]) th {
+  font-weight: 600;
+}
+
+/* ── Status badges ── */
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.badge-green  { background: #d1fae5; color: #065f46; }
+.badge-yellow { background: #fef3c7; color: #92400e; }
+.badge-red    { background: #fee2e2; color: #991b1b; }
+.badge-blue   { background: #dbeafe; color: #1e40af; }
+
+[data-md-color-scheme="slate"] .badge-green  { background: #064e3b; color: #6ee7b7; }
+[data-md-color-scheme="slate"] .badge-yellow { background: #78350f; color: #fcd34d; }
+[data-md-color-scheme="slate"] .badge-red    { background: #7f1d1d; color: #fca5a5; }
+[data-md-color-scheme="slate"] .badge-blue   { background: #1e3a8a; color: #93c5fd; }

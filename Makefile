@@ -3,7 +3,10 @@
         clean deploy logs-frontend logs-backend \
         setup openapi frontend-dev backend-dev \
         frontend-test backend-test status migrate \
-        monitoring-up monitoring-down monitoring-ps
+        monitoring-up monitoring-down monitoring-ps \
+        install-sealed-secrets seal-secrets \
+        install-cert-manager \
+        docs-setup docs-serve docs-build
 
 FRONTEND_DIR = frontend
 BACKEND_DIR = backend
@@ -130,6 +133,33 @@ clean: ## Clean everything
 deploy: build test lint ## Deploy to server
 	@cd $(BACKEND_DIR) && make docker-build
 	@cd $(FRONTEND_DIR) && make docker-build
+
+# =================== KUBERNETES SECURITY ===================
+SEALED_SECRETS_VERSION = v0.27.3
+CERT_MANAGER_VERSION   = v1.16.2
+
+install-sealed-secrets: ## Install Sealed Secrets controller to cluster
+	kubectl apply -f https://github.com/bitnami-labs/sealed-secrets/releases/download/$(SEALED_SECRETS_VERSION)/controller.yaml
+	kubectl rollout status deploy/sealed-secrets-controller -n kube-system --timeout=120s
+
+seal-secrets: ## Encrypt .secrets → k8s/base/sealed-secret.yaml (safe to commit)
+	./scripts/seal-secrets.sh
+
+install-cert-manager: ## Install cert-manager CRDs + controller to cluster
+	kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/$(CERT_MANAGER_VERSION)/cert-manager.yaml
+	kubectl rollout status deploy/cert-manager -n cert-manager --timeout=120s
+	kubectl rollout status deploy/cert-manager-webhook -n cert-manager --timeout=120s
+	kubectl apply -f k8s/base/cert-manager/
+
+# =================== DOCUMENTATION ===================
+docs-setup: ## Install MkDocs and Material theme into docs/.docs-venv
+	python3 -m venv docs/.docs-venv && docs/.docs-venv/bin/pip install mkdocs mkdocs-material
+
+docs-serve: ## Serve documentation locally at http://127.0.0.1:8001
+	cd docs && .docs-venv/bin/mkdocs serve --dev-addr 127.0.0.1:8001
+
+docs-build: ## Build static documentation site → docs/site/
+	cd docs && .docs-venv/bin/mkdocs build
 
 # =================== QUICK COMMANDS ===================
 build: ## Build everything

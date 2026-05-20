@@ -23,7 +23,7 @@ GitOps решает главную проблему: кластер **всегд
 
 ## Что было сделано
 
-- **GitHub Actions pipeline** — тесты → сборка → пуш образов → обновление манифестов
+- **GitHub Actions pipeline** — тесты → аудит зависимостей → сборка → сканирование образов → обновление манифестов
 - **ArgoCD Application** — следит за `k8s/overlays/staging/`, синхронизирует кластер автоматически
 - **Авто-версионирование CalVer** — тег `YYYY.MM.DD-{sha}` при каждом merge в `main`
 - **Docker-образы на Docker Hub** — immutable теги, `latest` для удобства
@@ -43,13 +43,14 @@ GitHub (main branch)
     ├─── GitHub Actions ──────────────────────────────────────────────┐
     │      test-backend ──┐                                           │
     │      test-frontend ─┤                                           │
-    │                     ├──► version (CalVer tag)                   │
-    │                     │         │                                  │
+    │      (+ pip-audit,  ├──► version (CalVer tag)                   │
+    │        npm audit)   │         │                                  │
     │                     │    build-backend ──┐                      │
     │                     │    build-frontend ─┤                      │
-    │                     │                   ├──► update-manifests   │
-    │                     │                   │      │                 │
-    │                     │    Docker Hub ◄───┘      │                 │
+    │                     │                   ├──► security-scan      │
+    │                     │    Docker Hub ◄───┘   (Trivy image scan)  │
+    │                     │                         │                  │
+    │                     │                    update-manifests        │
     │                     │    user/habit-pet-*:tag   │                 │
     │                     │                          ▼                 │
     │                     │    k8s/overlays/staging/kustomization.yaml │
@@ -192,10 +193,12 @@ test-frontend ─┘   ❌ один красный → мёрдж заблоки
 Merge PR или прямой пуш в `main` запускает всю цепочку:
 
 ```
-push → test-backend ──┐
-       test-frontend ─┤
+push → test-backend ──┐  (+ pip-audit)
+       test-frontend ─┤  (+ npm audit)
                       └── version → build-backend ──┐
                                     build-frontend ─┘
+                                          ↓
+                                   security-scan (Trivy)
                                           ↓
                                    update-manifests
                                    (коммит [skip ci])
@@ -300,12 +303,33 @@ argocd app sync habit-pet-staging --force
 Запускает pytest с реальными контейнерами через TestContainers.
 
 - `ubuntu-latest` — Docker socket доступен, TestContainers создаёт `postgres:18` и Redis в изоляции
-- Устанавливает `requirements.txt` + тестовые зависимости (`pytest-asyncio`, `testcontainers`, `fakeredis`)
+- Python `3.13` (точная версия из `python-version: "3.13"` в workflow)
+- Устанавливает `requirements.txt` + тестовые зависимости (`pytest-asyncio`, `testcontainers`, `fakeredis`, `pip-audit`)
+- `pip-audit -r requirements.txt` — проверка CVE в Python зависимостях
 - `pytest tests/ -v --tb=short`
+
+**Переменные окружения в CI:**
+
+```yaml
+POSTGRES_USER: ci_user
+POSTGRES_PASSWORD: ci_password
+POSTGRES_HOST: localhost
+POSTGRES_PORT: "5432"
+POSTGRES_DB: ci_db
+REDIS_HOST: localhost
+REDIS_PORT: "6379"
+REDIS_PASSWORD: ci_password
+TESTCONTAINERS_RYUK_DISABLED: "true"   # см. ниже
+DOCKER_HOST: unix:///var/run/docker.sock
+```
+
+!!! note "TESTCONTAINERS_RYUK_DISABLED"
+    Ryuk — фоновый демон TestContainers для автоматической очистки контейнеров. В GitHub Actions он конфликтует с Docker-socket и приводит к ошибкам. Флаг `TESTCONTAINERS_RYUK_DISABLED=true` отключает его — контейнеры очищаются самим runner'ом после завершения джоба.
 
 ### test-frontend
 
 - Node 20 + `npm ci` (кешируется по `package-lock.json`)
+- `npm audit --audit-level=high` — проверка CVE в npm зависимостях уровня HIGH и выше (MODERATE не блокирует)
 - `npm test -- --run` — однократный прогон Vitest без watch-режима
 
 ### version
@@ -337,6 +361,25 @@ git tag "v$VERSION" && git push origin "v$VERSION"
 your-username/habit-pet-backend:2026.05.19-abc1234   ← immutable, конкретная версия
 your-username/habit-pet-backend:latest               ← всегда последняя
 ```
+
+### security-scan
+
+Запускается после `build-backend` и `build-frontend`, только при пуше в `main`.
+
+- Использует [aquasecurity/trivy-action](https://github.com/aquasecurity/trivy-action)
+- Сканирует оба образа (matrix: backend, frontend) на CVE уровня `HIGH` и `CRITICAL`
+- `ignore-unfixed: true` — не блокирует на CVE, для которых **ещё нет патча** (только exploitable уязвимости)
+- SARIF-отчёт загружается в **GitHub → Security → Code scanning**
+- CI падает (`exit-code: 1`) при обнаружении HIGH/CRITICAL CVE с доступным исправлением
+
+```bash
+# Локально
+docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+  aquasec/trivy image --severity HIGH,CRITICAL \
+  your-user/habit-pet-backend:latest
+```
+
+Полная документация: [Security → Dependency Scanner](security.md#4-dependency-scanner).
 
 ### update-manifests
 
@@ -523,6 +566,86 @@ Settings → Secrets and variables → Actions:
 ### Права для `update-manifests`
 
 Джоб коммитит в репозиторий через `secrets.GITHUB_TOKEN`. По умолчанию этот токен имеет права на запись. Если нет — Settings → Actions → General → Workflow permissions → «Read and write permissions».
+
+---
+
+## Dependabot
+
+Автоматически открывает Pull Request при обнаружении новых версий зависимостей.
+
+**Конфиг:** `.github/dependabot.yml`
+
+| Экосистема | Директория | День | Max open PRs |
+|---|---|---|---|
+| `pip` (Python) | `/backend` | Понедельник | 5 |
+| `npm` (Node.js) | `/frontend` | Понедельник | 5 |
+| `github-actions` | `/` | Понедельник | 5 |
+| `docker` (backend) | `/backend` | Понедельник | 5 |
+| `docker` (frontend) | `/frontend` | Понедельник | 5 |
+
+Dependabot PR автоматически проходит CI (тесты + аудит). После успешного прохождения мёрджить вручную.
+
+!!! tip "Автомёрдж безопасных обновлений"
+    Для patch-обновлений можно настроить auto-merge через GitHub Actions: если тесты зелёные и версия patch (1.2.3 → 1.2.4) — мёрдж автоматически.
+
+---
+
+## Локальная конфигурация `act`
+
+**Файл:** `.actrc`
+
+```
+--secret-file .secrets
+--container-architecture linux/amd64
+```
+
+- `--secret-file .secrets` — автоматически передаёт secrets из файла `.secrets` без флага `-s` каждый раз
+- `--container-architecture linux/amd64` — принудительно x86_64 (для M1/M2 Mac, где Docker может использовать arm64)
+
+**Файл `.secrets`** (не коммитится):
+
+```
+GITHUB_TOKEN=ghp_...
+DOCKERHUB_USERNAME=your-username
+DOCKERHUB_TOKEN=dckr_pat_...
+```
+
+---
+
+## Smoke-test
+
+**Файл:** `scripts/smoke-test.sh`
+
+Проверяет доступность трёх эндпоинтов:
+
+| Проверка | Эндпоинт | Ожидаемый ответ |
+|---|---|---|
+| Backend health | `$STAGING_URL/health` | `"status":"ok"` в теле |
+| DB health | `$STAGING_URL/health/db` | `"status":"ok"` в теле |
+| Frontend | `$STAGING_URL/` | HTTP 2xx |
+
+Скрипт ждёт до **120 секунд** (шаг 10 сек) пока backend станет доступным — полезно сразу после деплоя.
+
+```bash
+# Использование
+STAGING_URL=http://your-server:81 bash scripts/smoke-test.sh
+```
+
+---
+
+## cert-manager: замените email перед деплоем
+
+ClusterIssuer в `k8s/base/cert-manager/` содержит захардкоженный email для Let's Encrypt уведомлений:
+
+```yaml
+# cluster-issuer-prod.yaml и cluster-issuer-staging.yaml
+spec:
+  acme:
+    email: littipro@gmail.com   # ← заменить на свой email
+```
+
+!!! warning "Замените email"
+    Let's Encrypt шлёт уведомления об истечении сертификатов на этот адрес. Перед применением манифестов замените на ваш email в обоих файлах: `cluster-issuer-staging.yaml` и `cluster-issuer-prod.yaml`.
 
 ---
 

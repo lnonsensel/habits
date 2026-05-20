@@ -8,3 +8,7 @@ __pycache__/
 .secrets
 
 node_modules/
+
+# Docs
+docs/.docs-venv/
+docs/site/

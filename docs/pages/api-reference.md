@@ -246,7 +246,8 @@ curl -X POST http://localhost:3000/api_keys/ \
   -d '{"user_id":"<uuid>","name":"My App Key","scopes":{"read":true}}'
 ```
 
-> Сам ключ возвращается **только при создании** в поле `key`. Храните его — повторно не получить.
+!!! danger "API ключ виден только один раз"
+    Сам ключ возвращается **только при создании** в поле `key`. Сохраните его сразу — повторно получить невозможно.
 
 **APIKeyCreate:** `user_id`, `name`, `scopes` (dict, opt), `expires_at` (time, opt)  
 **APIKeyCreatedResponse** добавляет: `id`, `user_id`, `created_at`, `revoked_at`, **`key`** (только здесь!)

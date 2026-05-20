@@ -213,11 +213,25 @@
 
 ## Известные ограничения
 
-> ⚠️ Несколько моделей используют тип `Time` (только время суток) вместо `DateTime` (дата + время). Это означает, что:
-> - Нельзя фильтровать по диапазону дат
-> - `cleanup_notifications` удаляет все SENT записи, а не только старше N дней
-> - Поля `expires_at` и `created_at` в APIKey, Session не хранят дату
->
-> Затронутые поля: `Goal.archived_at`, `Notification.scheduled_at/sent_at/created_at`, `APIKey.expires_at/created_at/revoked_at`, `AuditLog.created_at`, `Session.created_at/expires_at/revoked_at`.
->
-> Исправление требует Alembic-миграции: `ALTER COLUMN ... TYPE TIMESTAMP WITH TIME ZONE`.
+!!! bug "Notification: `scheduled_at` и `sent_at` — тип `Time`"
+    Два поля в таблице `notifications` используют тип `Time` (только время суток) вместо `DateTime`:
+
+    - `scheduled_at` — `Time(timezone=True)` → хранит только `HH:MM:SS`, без даты
+    - `sent_at` — `Time(timezone=True)` → хранит только `HH:MM:SS`, без даты
+
+    **Последствие:** `cleanup_notifications` не может применить фильтр `created_at < now() - 30 days`
+    и удаляет **все** SENT-записи разом.
+
+    **Исправление** через Alembic-миграцию:
+    ```python
+    op.alter_column("notifications", "scheduled_at",
+                    type_=sa.DateTime(timezone=True))
+    op.alter_column("notifications", "sent_at",
+                    type_=sa.DateTime(timezone=True))
+    ```
+
+!!! note "Остальные временные поля — DateTime"
+    Согласно реальной Alembic-миграции (`632ab30163c5_initial_commit.py`), все остальные
+    временные поля используют `DateTime(timezone=True)`:
+    `APIKey.expires_at/created_at/revoked_at`, `AuditLog.created_at`,
+    `Goal.archived_at`, `Session.created_at/expires_at/revoked_at`.

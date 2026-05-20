@@ -117,7 +117,8 @@ for habit in Habit.filter(periodicity=DAILY, archived_at=None):
 
 Удаляет из БД все уведомления со `status=PENDING`. Запускается ночью (03:00 UTC).
 
-> ⚠️ Из-за того что `created_at` имеет тип `Time` а не `DateTime`, фильтрация по возрасту записи невозможна. Очищаются ВСЕ SENT-записи. После миграции `created_at → DateTime` можно добавить условие `created_at < now() - 30 days`.
+!!! bug "Ограничение: тип `Time`"
+    Из-за того что `created_at` имеет тип `Time` а не `DateTime`, фильтрация по возрасту записи невозможна. Очищаются **все** SENT-записи. После миграции `created_at → DateTime` можно добавить условие `created_at < now() - 30 days`.
 
 ### `dispatch_pending_notifications() → int`
 
