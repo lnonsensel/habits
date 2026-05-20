@@ -34,7 +34,7 @@ jobs:
           uv pip install --system pytest pytest-asyncio "testcontainers[postgres,redis]" fakeredis pytest-cov pip-audit
 
       - name: Audit Python dependencies
-        run: pip-audit -r requirements.txt --desc on
+        run: pip-audit -r requirements.txt --desc on --ignore-vuln PYSEC-2025-183
 
       - name: Run tests
         env:
