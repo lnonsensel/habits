@@ -24,7 +24,13 @@ class CacheService:
         return bool(await self._r.exists(key))
 
     async def invalidate_prefix(self, prefix: str) -> int:
-        keys = await self._r.keys(f"{prefix}:*")
-        if keys:
-            return await self._r.delete(*keys)
-        return 0
+        deleted = 0
+        cursor = 0
+        pattern = f"{prefix}:*"
+        while True:
+            cursor, keys = await self._r.scan(cursor, match=pattern, count=100)
+            if keys:
+                deleted += await self._r.delete(*keys)
+            if cursor == 0:
+                break
+        return deleted

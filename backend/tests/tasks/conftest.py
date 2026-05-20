@@ -84,7 +84,7 @@ def make_notification(db, user_id, **kwargs) -> Notification:
         event=kwargs.get("event", NotificationEvent.GOAL_COMPLETED),
         payload=kwargs.get("payload", {}),
         status=kwargs.get("status", NotificationStatus.PENDING),
-        scheduled_at=datetime.now(timezone.utc).time(),
+        scheduled_at=datetime.now(timezone.utc),
         retry_count=kwargs.get("retry_count", 0),
     )
     db.add(n)

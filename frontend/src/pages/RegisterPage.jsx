@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { register as registerApi } from '../api/auth'
+import { register as registerApi, login as loginApi } from '../api/auth'
 import { useAuth } from '../context/AuthContext'
 
 function validate(form) {
@@ -136,14 +136,15 @@ export default function RegisterPage() {
     setLoading(true)
     setServerError('')
     try {
-      const user = await registerApi({
+      await registerApi({
         email:         form.email,
         password:      form.password,
         auth_provider: 'local',
         timezone:      Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
         locale:        navigator.language?.slice(0, 2) || 'en',
       })
-      login(user)
+      const tokenResponse = await loginApi({ email: form.email, password: form.password })
+      login(tokenResponse)
       navigate('/')
     } catch (err) {
       setServerError(err.detail ?? 'Ошибка регистрации')

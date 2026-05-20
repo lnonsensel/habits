@@ -1,10 +1,10 @@
 import uuid
 from sqlalchemy import (
     Column,
+    DateTime,
     ForeignKey,
     Integer,
     Enum as SQLAlchemyEnum,
-    Time,
 )
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from sqlalchemy.sql import func
@@ -38,13 +38,7 @@ class Notification(Base):
     event = Column(SQLAlchemyEnum(NotificationEvent), nullable=False)
     payload = Column(JSONB, nullable=True)
     status = Column(SQLAlchemyEnum(NotificationStatus), nullable=False, default=NotificationStatus.PENDING)
-    scheduled_at = Column(
-        Time(timezone=True),
-        nullable=False,
-    )
-    sent_at = Column(
-        Time(timezone=True),
-        nullable=True,
-    )
+    scheduled_at = Column(DateTime(timezone=True), nullable=False)
+    sent_at = Column(DateTime(timezone=True), nullable=True)
     retry_count = Column(Integer(), default=0)
-    created_at = Column(Time(), server_default=func.now())
+    created_at = Column(DateTime(timezone=True), server_default=func.now())

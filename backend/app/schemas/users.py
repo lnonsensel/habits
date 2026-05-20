@@ -62,6 +62,12 @@ class LoginRequest(BaseModel):
     password: str   = Field(..., min_length=1, description="User's password")
 
 
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserResponse
+
+
 class UserUpdate(BaseModel):
     email: Optional[EmailStr] = Field(None, description="New email address")
     timezone: Optional[str] = Field(None, description="IANA timezone")

@@ -13,6 +13,7 @@ services:
     environment:
       POSTGRES_HOST: db
       REDIS_HOST: cache
+      CORS_ORIGINS: "http://localhost:81,http://localhost:80"
     volumes:
       - backend_logs:/app/logs
     depends_on:

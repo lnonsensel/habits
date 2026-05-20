@@ -92,18 +92,25 @@ session:a1b2c3d4-...                           →  {...}
     │                      │  │   NX → OK ─────────►  (получила блокировку)
 ```
 
-### Защита от race condition
+### Атомарный release (защита от TOCTOU)
 
-При release лок проверяется **владелец**: если TTL истёк и другой процесс уже занял lock, удаление не выполняется:
+При release лок освобождается **атомарным Lua-скриптом**: сравнение токена и удаление выполняются за одну операцию Redis. Это исключает race condition — между `GET` и `DEL` другой процесс не может перехватить ключ:
+
+```lua
+-- Lua-скрипт (app/services/redis/locks.py)
+if redis.call("get", KEYS[1]) == ARGV[1] then
+    return redis.call("del", KEYS[1])
+else
+    return 0
+end
+```
 
 ```python
 finally:
-    current = await self._r.get(key)
-    if current == token:         # только если мы ещё владелец
-        await self._r.delete(key)
+    await self._r.eval(_RELEASE_SCRIPT, 1, key, token)
 ```
 
-Без этой проверки процесс мог бы удалить чужой лок после истечения своего TTL.
+Если TTL истёк и другой процесс уже занял lock (с другим token), скрипт вернёт `0` и не тронет чужой ключ.
 
 ### API
 

@@ -5,11 +5,13 @@ from typing import AsyncGenerator
 from uuid import UUID
 
 import redis.asyncio as aioredis
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
+from app.dependencies.auth import get_current_user
 from app.models.enums import NotificationEvent
+from app.models.user import User
 from app.services.redis.client import get_redis
 
 sse_router = APIRouter(prefix="/notifications", tags=["SSE"])
@@ -86,7 +88,10 @@ async def stream_notifications(
     user_id: UUID,
     request: Request,
     redis: aioredis.Redis = Depends(get_redis),
+    current_user: User = Depends(get_current_user),
 ) -> StreamingResponse:
+    if user_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied")
     return StreamingResponse(
         _stream(request, str(user_id), redis),
         media_type="text/event-stream",
@@ -106,12 +111,16 @@ class PublishRequest(BaseModel):
 
 @sse_router.post(
     "/publish",
-    summary="Publish a real-time notification to a user's SSE stream",
+    summary="Publish a real-time notification to a user's SSE stream (internal use only)",
     status_code=204,
+    include_in_schema=False,
 )
 async def publish_notification(
     body: PublishRequest,
     redis: aioredis.Redis = Depends(get_redis),
+    current_user: User = Depends(get_current_user),
 ) -> None:
+    if body.user_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied")
     message = json.dumps({"event": body.event.value, "payload": body.payload})
     await redis.publish(_channel(str(body.user_id)), message)

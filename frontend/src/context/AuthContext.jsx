@@ -1,4 +1,5 @@
 import { createContext, useContext, useState } from 'react'
+import { saveToken, clearToken } from '../api/client'
 
 export const AuthContext = createContext(null)
 
@@ -7,12 +8,14 @@ export function AuthProvider({ children }) {
     try { return JSON.parse(localStorage.getItem('habit_pet_user')) } catch { return null }
   })
 
-  const login = (userData) => {
-    localStorage.setItem('habit_pet_user', JSON.stringify(userData))
-    setUser(userData)
+  const login = (tokenResponse) => {
+    saveToken(tokenResponse.access_token)
+    localStorage.setItem('habit_pet_user', JSON.stringify(tokenResponse.user))
+    setUser(tokenResponse.user)
   }
 
   const logout = () => {
+    clearToken()
     localStorage.removeItem('habit_pet_user')
     setUser(null)
   }

@@ -9,6 +9,7 @@ users_crud_router = create_crud_router(
     response_schema=UserResponse,
     update_schema=UserUpdate,
     tags=["Users"],
+    current_user_is_resource=True,
 )
 
 # Create new endpoints for users_crud_router

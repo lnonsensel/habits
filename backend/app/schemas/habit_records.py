@@ -11,7 +11,7 @@ class HabitRecordBase(BaseModel):
 
 
 class HabitRecordCreate(HabitRecordBase):
-    user_id: UUID = Field(..., description="User ID that created this record")
+    user_id: Optional[UUID] = Field(None, description="User ID — injected from token")
 
 
 class HabitRecordResponse(HabitRecordBase):

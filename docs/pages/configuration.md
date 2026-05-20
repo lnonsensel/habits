@@ -44,20 +44,30 @@ REDIS_HOST=localhost
 REDIS_PORT=6379
 ```
 
-## `.admin.env` — Admin Panel
+## `.admin.env` — Admin Panel & JWT
 
 | Переменная | Обязательна | По умолчанию | Описание |
 |---|---|---|---|
-| `ADMIN_USERNAME` | ✅ | `admin` | Логин для `/admin/*` (HTTP Basic Auth) |
-| `ADMIN_PASSWORD` | ✅ | `""` | Пароль для `/admin/*` |
+| `ADMIN_USERNAME` | ✅ | — | Логин для `/api/admin/*` (HTTP Basic Auth) |
+| `ADMIN_PASSWORD` | ✅ | — | Пароль для `/api/admin/*` |
+| `JWT_SECRET_KEY` | ✅ | — | 64-символьный hex-ключ для подписи JWT токенов |
+| `JWT_EXPIRE_MINUTES` | — | `1440` | Время жизни access-токена (по умолчанию 24 часа) |
 
 ```dotenv
 ADMIN_USERNAME=admin
 ADMIN_PASSWORD=strong_secret_password
+JWT_SECRET_KEY=3ae5d0ff7f80c7e6204f529641b94dbab61edccf9d0b3e9647666dbf582dc905
+JWT_EXPIRE_MINUTES=1440
 ```
 
-!!! warning "Пустой пароль"
-    Если `ADMIN_PASSWORD` пустой — все Basic Auth запросы к `/admin/*` будут отклоняться.
+Генерация нового `JWT_SECRET_KEY`:
+
+```bash
+python3 -c "import secrets; print(secrets.token_hex(32))"
+```
+
+!!! danger "Отсутствующие переменные = отказ"
+    Если `ADMIN_USERNAME`, `ADMIN_PASSWORD` или `JWT_SECRET_KEY` не заданы, приложение вернёт ошибку при первом обращении. Для JWT — `RuntimeError` при старте; для admin — `503 Service Unavailable` на все `/api/admin/*` запросы.
 
 ## Внутренние переменные приложения
 
@@ -65,12 +75,16 @@ ADMIN_PASSWORD=strong_secret_password
 
 | Переменная | По умолчанию | Описание |
 |---|---|---|
+| `CORS_ORIGINS` | `""` | Разрешённые origins через запятую. Пример: `https://app.example.com,http://localhost:81` |
 | `SQL_ECHO` | `"false"` | Логировать все SQL-запросы (`"true"` для отладки) |
 | `LOG_DIR` | `/app/logs` | Директория для файлов логов |
 | `GLOBAL_RATE_LIMIT` | `200` | Макс. запросов на IP за окно (GlobalRateLimitMiddleware) |
 | `GLOBAL_RATE_WINDOW` | `60` | Размер скользящего окна в секундах |
 | `OTEL_ENABLED` | `"false"` | Включить OpenTelemetry трейсинг |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | `otel-collector:4317` | OTLP gRPC endpoint |
+
+!!! warning "CORS_ORIGINS в production"
+    Если `CORS_ORIGINS` пуст, браузерные cross-origin запросы будут заблокированы CORS-политикой. Задайте явный список origins для staging и prod.
 
 Примеры:
 

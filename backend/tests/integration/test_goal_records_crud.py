@@ -1,124 +1,113 @@
 from uuid import uuid4
-from tests.integration.test_goals_crud import create_test_habit, get_sample_goal
+from datetime import datetime, timedelta, timezone
+
+from app.models.habit import Habit
 
 
-def create_test_goal(client, db_session) -> str:
-    user_id, habit_id = create_test_habit(db_session)
-    resp = client.post("/goals/", json=get_sample_goal(user_id, habit_id))
+def _db_habit(db_session, user_id) -> str:
+    habit = Habit(user_id=user_id, name="Sample Habit", unit="10.0")
+    db_session.add(habit)
+    db_session.commit()
+    db_session.refresh(habit)
+    return str(habit.id)
+
+
+def _create_goal(client, db_session, test_user) -> str:
+    habit_id = _db_habit(db_session, test_user.id)
+    now = datetime.now(timezone.utc)
+    resp = client.post("/goals/", json={
+        "name": f"goal_{uuid4().hex[:6]}",
+        "habit_id": habit_id,
+        "start_date": now.isoformat(),
+        "end_date": (now + timedelta(hours=2)).isoformat(),
+    })
     return resp.json()["id"]
 
 
-def goal_record_payload(goal_id):
-    return {
-        "goal_id": goal_id,
-        "value": 42,
-        "source": "manual",
-    }
+def _record_payload(goal_id):
+    return {"goal_id": goal_id, "value": 42, "source": "manual"}
 
 
-# ------------------------------------------------------------
-# Test CRUD operations for /goal_records
-# ------------------------------------------------------------
-def test_create_goal_record(client, db_session):
-    goal_id = create_test_goal(client, db_session)
-    payload = goal_record_payload(goal_id)
-    response = client.post("/goal_records/", json=payload)
-    assert response.status_code == 201
+# ── Create ───────────────────────────────────────────────────────
+
+def test_create_goal_record(client, db_session, test_user):
+    goal_id = _create_goal(client, db_session, test_user)
+    response = client.post("/goal_records/", json=_record_payload(goal_id))
+    assert response.status_code == 201, response.text
     data = response.json()
     assert data["goal_id"] == goal_id
     assert data["value"] == 42
     assert data["source"] == "manual"
     assert "id" in data
     assert "created_at" in data
-    assert "updated_at" in data
 
 
-def test_create_goal_record_missing_required_field(client, db_session):
-    goal_id = create_test_goal(client, db_session)
-    payload = goal_record_payload(goal_id)
+def test_create_goal_record_missing_value(client, db_session, test_user):
+    goal_id = _create_goal(client, db_session, test_user)
+    payload = _record_payload(goal_id)
     payload.pop("value")
-    response = client.post("/goal_records/", json=payload)
-    assert response.status_code == 422
+    assert client.post("/goal_records/", json=payload).status_code == 422
 
 
-def test_get_goal_records_empty(client, db_session):
-    response = client.get("/goal_records/")
-    assert response.status_code == 200
-    assert response.json() == []
+# ── List ─────────────────────────────────────────────────────────
+
+def test_get_goal_records_empty(client):
+    assert client.get("/goal_records/").json() == []
 
 
-def test_get_goal_records_list(client, db_session):
-    goal_id = create_test_goal(client, db_session)
-    record1 = client.post("/goal_records/", json=goal_record_payload(goal_id)).json()
-    record2 = client.post(
-        "/goal_records/", json={**goal_record_payload(goal_id), "value": 100}
-    ).json()
-    response = client.get("/goal_records/")
-    assert response.status_code == 200
-    data = response.json()
+def test_get_goal_records_list(client, db_session, test_user):
+    goal_id = _create_goal(client, db_session, test_user)
+    r1 = client.post("/goal_records/", json=_record_payload(goal_id)).json()
+    r2 = client.post("/goal_records/", json={**_record_payload(goal_id), "value": 100}).json()
+    data = client.get("/goal_records/").json()
     assert len(data) == 2
-    assert data[0]["id"] == record1["id"]
-    assert data[1]["id"] == record2["id"]
+    ids = {d["id"] for d in data}
+    assert r1["id"] in ids and r2["id"] in ids
 
 
-def test_get_one_goal_record(client, db_session):
-    goal_id = create_test_goal(client, db_session)
-    record = client.post("/goal_records/", json=goal_record_payload(goal_id)).json()
-    record_id = record["id"]
+# ── Read one ─────────────────────────────────────────────────────
+
+def test_get_one_goal_record(client, db_session, test_user):
+    goal_id = _create_goal(client, db_session, test_user)
+    record_id = client.post("/goal_records/", json=_record_payload(goal_id)).json()["id"]
     response = client.get(f"/goal_records/{record_id}")
     assert response.status_code == 200
-    assert response.json()["id"] == record_id
     assert response.json()["value"] == 42
 
 
 def test_get_one_goal_record_not_found(client):
-    response = client.get(f"/goal_records/{uuid4()}")
-    assert response.status_code == 404
+    assert client.get(f"/goal_records/{uuid4()}").status_code == 404
 
 
-def test_update_goal_record(client, db_session):
-    goal_id = create_test_goal(client, db_session)
-    record = client.post("/goal_records/", json=goal_record_payload(goal_id)).json()
-    record_id = record["id"]
+# ── Update ───────────────────────────────────────────────────────
 
-    update_payload = {"value": 99, "source": "api"}
-    response = client.put(f"/goal_records/{record_id}", json=update_payload)
-
-    # -- ASSERT RESPONSE FROM UPDATE REQUEST --
+def test_update_goal_record(client, db_session, test_user):
+    goal_id = _create_goal(client, db_session, test_user)
+    record_id = client.post("/goal_records/", json=_record_payload(goal_id)).json()["id"]
+    response = client.put(f"/goal_records/{record_id}", json={"value": 99, "source": "api"})
     assert response.status_code == 200
-    updated = response.json()
-    assert updated["value"] == 99
-    assert updated["source"] == "api"
-    assert updated["goal_id"] == goal_id
-
-    # -- ASSERT CHECK IF GOAL RECORD UPDATED --
-    response = client.get(f"/goal_records/{record_id}")
-    assert response.status_code == 200
-    updated = response.json()
-    assert updated["value"] == 99
-    assert updated["source"] == "api"
+    assert response.json()["value"] == 99
+    assert response.json()["source"] == "api"
 
 
 def test_update_goal_record_not_found(client):
-    response = client.put(f"/goal_records/{uuid4()}", json={"value": 1})
-    assert response.status_code == 404
+    assert client.put(f"/goal_records/{uuid4()}", json={"value": 1}).status_code == 404
 
 
-def test_delete_goal_record(client, db_session):
-    goal_id = create_test_goal(client, db_session)
-    record = client.post("/goal_records/", json=goal_record_payload(goal_id)).json()
-    record_id = record["id"]
+# ── Delete ───────────────────────────────────────────────────────
 
-    get_resp = client.get(f"/goal_records/{record_id}")
-    assert get_resp.status_code == 200
-
-    del_resp = client.delete(f"/goal_records/{record_id}")
-    assert del_resp.status_code == 200
-
-    get_again = client.get(f"/goal_records/{record_id}")
-    assert get_again.status_code == 404
+def test_delete_goal_record(client, db_session, test_user):
+    goal_id = _create_goal(client, db_session, test_user)
+    record_id = client.post("/goal_records/", json=_record_payload(goal_id)).json()["id"]
+    assert client.delete(f"/goal_records/{record_id}").status_code == 200
+    assert client.get(f"/goal_records/{record_id}").status_code == 404
 
 
 def test_delete_goal_record_not_found(client):
-    response = client.delete(f"/goal_records/{uuid4()}")
-    assert response.status_code == 404
+    assert client.delete(f"/goal_records/{uuid4()}").status_code == 404
+
+
+# ── Authentication required ───────────────────────────────────────
+
+def test_goal_records_requires_auth(unauth_client):
+    assert unauth_client.get("/goal_records/").status_code == 401

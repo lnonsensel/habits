@@ -1,119 +1,127 @@
+"""
+Users CRUD tests.
+
+/users is special: current_user_is_resource=True means each user
+can only manage their own account. POST /users/ is forbidden (403)
+— registration goes through /auth/register/.
+"""
 from uuid import uuid4
 
 
-def create_user_payload(email=None):
-    return {
-        "email": email or f"user_{uuid4()}@example.com",
-        "password": "testpass123",
-        "auth_provider": "local",
-        "timezone": "UTC",
-        "locale": "en",
-    }
+# ------------------------------------------------------------
+# POST /users/ — forbidden
+# ------------------------------------------------------------
+
+def test_create_user_forbidden(client):
+    response = client.post(
+        "/users/",
+        json={
+            "email": f"new_{uuid4().hex}@example.com",
+            "password": "testpass123",
+            "auth_provider": "local",
+        },
+    )
+    assert response.status_code == 403
 
 
 # ------------------------------------------------------------
-# Test CRUD operations for /users
+# GET /users/ — returns only own profile
 # ------------------------------------------------------------
-def test_create_user(client, db_session):
-    payload = create_user_payload()
-    response = client.post("/users/", json=payload)
-    assert response.status_code == 201
+
+def test_get_users_returns_own_profile(client, test_user):
+    response = client.get("/users/")
+    assert response.status_code == 200
     data = response.json()
-    assert data["email"] == payload["email"]
-    assert data["timezone"] == "UTC"
-    assert data["locale"] == "en"
-    assert data["auth_provider"] == "local"
-    assert "id" in data
-    assert "created_at" in data
-    assert "updated_at" in data
-    assert data["last_login_at"] is None
+    assert len(data) == 1
+    assert data[0]["id"] == str(test_user.id)
+    assert data[0]["email"] == test_user.email
+
+
+def test_get_users_does_not_expose_other_users(client, db_session, second_user):
+    # second_user exists in DB but client is authenticated as test_user
+    response = client.get("/users/")
+    assert response.status_code == 200
+    ids = [u["id"] for u in response.json()]
+    assert str(second_user.id) not in ids
+
+
+# ------------------------------------------------------------
+# GET /users/{id}
+# ------------------------------------------------------------
+
+def test_get_own_user(client, test_user):
+    response = client.get(f"/users/{test_user.id}")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["id"] == str(test_user.id)
+    assert data["email"] == test_user.email
     assert "password" not in data
     assert "password_hash" not in data
 
 
-def test_create_user_missing_email(client, db_session):
-    response = client.post("/users/", json={"password": "testpass123", "auth_provider": "local"})
-    assert response.status_code == 422
+def test_get_other_user_forbidden(client, second_user):
+    response = client.get(f"/users/{second_user.id}")
+    assert response.status_code == 403
 
 
-def test_create_user_invalid_email(client, db_session):
-    payload = create_user_payload()
-    payload["email"] = "notanemail"
-    response = client.post("/users/", json=payload)
-    assert response.status_code == 422
-
-
-def test_get_users_empty(client, db_session):
-    response = client.get("/users/")
-    assert response.status_code == 200
-    assert response.json() == []
-
-
-def test_get_users_list(client, db_session):
-    user1 = client.post("/users/", json=create_user_payload()).json()
-    user2 = client.post("/users/", json=create_user_payload()).json()
-    response = client.get("/users/")
-    assert response.status_code == 200
-    data = response.json()
-    assert len(data) == 2
-    assert data[0]["id"] == user1["id"]
-    assert data[1]["id"] == user2["id"]
-
-
-def test_get_one_user(client, db_session):
-    user = client.post("/users/", json=create_user_payload()).json()
-    user_id = user["id"]
-    response = client.get(f"/users/{user_id}")
-    assert response.status_code == 200
-    assert response.json()["id"] == user_id
-    assert response.json()["email"] == user["email"]
-
-
-def test_get_one_user_not_found(client):
+def test_get_nonexistent_user_forbidden(client):
+    # Any UUID that isn't the current user → 403 (checked before DB lookup)
     response = client.get(f"/users/{uuid4()}")
-    assert response.status_code == 404
+    assert response.status_code == 403
 
 
-def test_update_user(client, db_session):
-    user = client.post("/users/", json=create_user_payload()).json()
-    user_id = user["id"]
-    update_payload = {"timezone": "Europe/Moscow", "locale": "ru"}
-    response = client.put(f"/users/{user_id}", json=update_payload)
+# ------------------------------------------------------------
+# PUT /users/{id}
+# ------------------------------------------------------------
 
-    # -- ASSERT RESPONSE FROM UPDATE REQUEST --
+def test_update_own_user(client, test_user):
+    response = client.put(
+        f"/users/{test_user.id}",
+        json={"timezone": "Europe/Moscow", "locale": "ru"},
+    )
     assert response.status_code == 200
     updated = response.json()
     assert updated["timezone"] == "Europe/Moscow"
     assert updated["locale"] == "ru"
-    assert updated["email"] == user["email"]
+    assert updated["email"] == test_user.email
 
-    # -- ASSERT CHECK IF USER UPDATED --
-    response = client.get(f"/users/{user_id}")
+
+def test_update_own_user_password(client, test_user):
+    response = client.put(
+        f"/users/{test_user.id}",
+        json={"password": "NewSecurePass999!"},
+    )
     assert response.status_code == 200
-    updated = response.json()
-    assert updated["timezone"] == "Europe/Moscow"
-    assert updated["locale"] == "ru"
 
 
-def test_update_user_not_found(client):
-    response = client.put(f"/users/{uuid4()}", json={"timezone": "UTC"})
-    assert response.status_code == 404
+def test_update_other_user_forbidden(client, second_user):
+    response = client.put(
+        f"/users/{second_user.id}",
+        json={"timezone": "UTC"},
+    )
+    assert response.status_code == 403
 
 
-def test_delete_user(client, db_session):
-    user = client.post("/users/", json=create_user_payload()).json()
-    user_id = user["id"]
+# ------------------------------------------------------------
+# DELETE /users/{id}
+# ------------------------------------------------------------
 
-    get_resp = client.get(f"/users/{user_id}")
-    assert get_resp.status_code == 200
-
-    del_resp = client.delete(f"/users/{user_id}")
-    assert del_resp.status_code == 200
-
-    get_again = client.get(f"/users/{user_id}")
-    assert get_again.status_code == 404
+def test_delete_own_user(client, test_user):
+    response = client.delete(f"/users/{test_user.id}")
+    assert response.status_code == 200
 
 
-def test_delete_user_not_found(client):
-    response = client.delete(f"/users/{uuid4()}")
-    assert response.status_code == 404
+def test_delete_other_user_forbidden(client, second_user):
+    response = client.delete(f"/users/{second_user.id}")
+    assert response.status_code == 403
+
+
+# ------------------------------------------------------------
+# Authentication required (unauth_client)
+# ------------------------------------------------------------
+
+def test_users_requires_auth(unauth_client, test_user):
+    assert unauth_client.get("/users/").status_code == 401
+    assert unauth_client.get(f"/users/{test_user.id}").status_code == 401
+    assert unauth_client.put(f"/users/{test_user.id}", json={"locale": "en"}).status_code == 401
+    assert unauth_client.delete(f"/users/{test_user.id}").status_code == 401

@@ -1,8 +1,19 @@
 import uuid
 from contextlib import asynccontextmanager
 from typing import AsyncGenerator
-from app.core.exceptions.redis_exceptions import LockNotAcquiredError
+
 import redis.asyncio as aioredis
+
+from app.core.exceptions.redis_exceptions import LockNotAcquiredError
+
+# Atomically delete key only if its value matches the token (prevents TOCTOU).
+_RELEASE_SCRIPT = """
+if redis.call("get", KEYS[1]) == ARGV[1] then
+    return redis.call("del", KEYS[1])
+else
+    return 0
+end
+"""
 
 
 class LockService:
@@ -19,7 +30,4 @@ class LockService:
         try:
             yield
         finally:
-            # Only release if we still own the lock
-            current = await self._r.get(key)
-            if current == token:
-                await self._r.delete(key)
+            await self._r.eval(_RELEASE_SCRIPT, 1, key, token)

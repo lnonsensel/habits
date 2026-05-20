@@ -1,227 +1,143 @@
+"""
+Habits CRUD integration tests.
+
+The client fixture is authenticated as test_user.
+user_id is NOT sent in POST bodies — it is injected from the token.
+Ownership: all CRUD ops only affect the current user's habits.
+"""
 from uuid import uuid4
-from app.models.user import User
-from app.schemas.users import UserCreate
+
+from app.models.habit import Habit
 
 
-# ------------------------------------------------------------
-# Helper to create a test user and return its ID
-# ------------------------------------------------------------
-def create_test_user(db_session) -> str:
-    user_data = UserCreate(
-        email=f"test_{uuid4()}@example.com",
-        password="testpass123",
-        auth_provider="local",
-        timezone="UTC",
-        locale="en",
-    )
-    db_user = User(
-        email=user_data.email,
-        password_hash="fake_hash",
-        auth_provider=user_data.auth_provider,
-        timezone=user_data.timezone,
-        locale=user_data.locale,
-    )
-    db_session.add(db_user)
+# ── Helper: insert a habit directly into DB for any user ────────
+
+def _db_habit(db_session, user_id, name="DB Habit") -> str:
+    habit = Habit(user_id=user_id, name=name, unit="times")
+    db_session.add(habit)
     db_session.commit()
-    db_session.refresh(db_user)
-    return str(db_user.id)
+    db_session.refresh(habit)
+    return str(habit.id)
 
 
-# ------------------------------------------------------------
-# Test CRUD operations for /habits
-# ------------------------------------------------------------
-def test_create_habit(client, db_session):
-    user_id = create_test_user(db_session)
-    payload = {
-        "user_id": user_id,
-        "name": "Morning Run",
-        "description": "Run 5 km every morning",
-        "unit": "km",
-        "periodicity": "daily",
-        "target_value": 5.0,
-    }
-    response = client.post("/habits/", json=payload)
-    assert response.status_code == 201
+# ── Create ───────────────────────────────────────────────────────
+
+def test_create_habit(client, test_user):
+    response = client.post(
+        "/habits/",
+        json={"name": "Morning Run", "description": "Run 5 km", "unit": "km", "periodicity": "daily", "target_value": 5},
+    )
+    assert response.status_code == 201, response.text
     data = response.json()
     assert data["name"] == "Morning Run"
-    assert data["user_id"] == user_id
+    assert data["user_id"] == str(test_user.id)
     assert "id" in data
-    assert "created_at" in data
     assert data["archived_at"] is None
 
 
-def test_create_habit_missing_required_field(client, db_session):
-    user_id = create_test_user(db_session)
-    payload = {
-        "user_id": user_id,
-        "name": "Incomplete Habit",
-        # missing "unit" and "periodicity"
-    }
-    response = client.post("/habits/", json=payload)
+def test_create_habit_missing_required_field(client):
+    response = client.post("/habits/", json={"name": "Incomplete"})  # missing unit
     assert response.status_code == 422
 
 
-def test_get_habits_empty(client, db_session):
-    # No habits yet
+# ── List ─────────────────────────────────────────────────────────
+
+def test_get_habits_empty(client):
     response = client.get("/habits/")
     assert response.status_code == 200
     assert response.json() == []
 
 
-def test_get_habits_list(client, db_session):
-    user_id = create_test_user(db_session)
-    # Create two habits
-    habit1 = client.post(
-        "/habits/",
-        json={
-            "user_id": user_id,
-            "name": "Habit 1",
-            "unit": "times",
-            "periodicity": "daily",
-            "description": "Sample description",
-        },
-    ).json()
-    habit2 = client.post(
-        "/habits/",
-        json={
-            "user_id": user_id,
-            "name": "Habit 2",
-            "unit": "hours",
-            "periodicity": "weekly",
-            "description": "Sample description",
-        },
-    ).json()
+def test_get_habits_list(client):
+    h1 = client.post("/habits/", json={"name": "Habit 1", "unit": "times", "periodicity": "daily", "description": "A"}).json()
+    h2 = client.post("/habits/", json={"name": "Habit 2", "unit": "hours", "periodicity": "weekly", "description": "B"}).json()
     response = client.get("/habits/")
     assert response.status_code == 200
     data = response.json()
     assert len(data) == 2
-    assert data[0]["id"] == habit1["id"]
-    assert data[1]["id"] == habit2["id"]
+    ids = [d["id"] for d in data]
+    assert h1["id"] in ids
+    assert h2["id"] in ids
 
 
-def test_get_one_habit(client, db_session):
-    user_id = create_test_user(db_session)
-    create_resp = client.post(
-        "/habits/",
-        json={
-            "user_id": user_id,
-            "name": "Read book",
-            "unit": "pages",
-            "periodicity": "daily",
-        },
-    )
-    habit_id = create_resp.json()["id"]
+# ── Read one ─────────────────────────────────────────────────────
+
+def test_get_one_habit(client):
+    habit_id = client.post("/habits/", json={"name": "Read book", "unit": "pages", "periodicity": "daily"}).json()["id"]
     response = client.get(f"/habits/{habit_id}")
     assert response.status_code == 200
     assert response.json()["name"] == "Read book"
 
 
 def test_get_one_habit_not_found(client):
-    random_id = str(uuid4())
-    response = client.get(f"/habits/{random_id}")
+    response = client.get(f"/habits/{uuid4()}")
     assert response.status_code == 404
 
 
-def test_update_habit(client, db_session):
-    user_id = create_test_user(db_session)
-    create_resp = client.post(
-        "/habits/",
-        json={
-            "user_id": user_id,
-            "name": "Old Name",
-            "unit": "km",
-            "periodicity": "daily",
-        },
-    )
-    habit_id = create_resp.json()["id"]
-    # Update name and target_value
-    update_payload = {"name": "New Name", "target_value": 10.0}
-    response = client.put(f"/habits/{habit_id}", json=update_payload)
+# ── Update ───────────────────────────────────────────────────────
 
-    # -- ASSERT RESPONSE FROM UPDATE REQUEST --
+def test_update_habit(client):
+    habit_id = client.post("/habits/", json={"name": "Old Name", "unit": "km", "periodicity": "daily"}).json()["id"]
+    response = client.put(f"/habits/{habit_id}", json={"name": "New Name", "target_value": 10})
     assert response.status_code == 200
     updated = response.json()
     assert updated["name"] == "New Name"
-    assert updated["target_value"] == 10.0
-    # Other fields unchanged
-    assert updated["unit"] == "km"
-
-    # -- ASSERT CHECK IF HABIT UPDATED --
-    response = client.get(f"/habits/{habit_id}")
-    assert response.status_code == 200
-    updated = response.json()
-    assert updated["name"] == "New Name"
-    assert updated["target_value"] == 10.0
-    # Other fields unchanged
+    assert updated["target_value"] == 10
     assert updated["unit"] == "km"
 
 
 def test_update_habit_not_found(client):
-    random_id = str(uuid4())
-    response = client.put(f"/habits/{random_id}", json={"name": "New Name"})
+    response = client.put(f"/habits/{uuid4()}", json={"name": "X"})
     assert response.status_code == 404
 
 
-def test_delete_habit(client, db_session):
-    user_id = create_test_user(db_session)
-    create_resp = client.post(
-        "/habits/",
-        json={
-            "user_id": user_id,
-            "name": "To Be Deleted",
-            "unit": "times",
-            "periodicity": "daily",
-        },
-    )
-    habit_id = create_resp.json()["id"]
-    # Check it exists
-    get_resp = client.get(f"/habits/{habit_id}")
-    assert get_resp.status_code == 200
-    # Delete
-    del_resp = client.delete(f"/habits/{habit_id}")
-    assert del_resp.status_code == 200
-    # Verify gone
-    get_again = client.get(f"/habits/{habit_id}")
-    assert get_again.status_code == 404
+# ── Delete ───────────────────────────────────────────────────────
+
+def test_delete_habit(client):
+    habit_id = client.post("/habits/", json={"name": "To Delete", "unit": "times", "periodicity": "daily"}).json()["id"]
+    assert client.delete(f"/habits/{habit_id}").status_code == 200
+    assert client.get(f"/habits/{habit_id}").status_code == 404
 
 
 def test_delete_habit_not_found(client):
-    random_id = str(uuid4())
-    response = client.delete(f"/habits/{random_id}")
-    assert response.status_code == 404
+    assert client.delete(f"/habits/{uuid4()}").status_code == 404
 
 
-# ------------------------------------------------------------
-# User isolation tests
-# ------------------------------------------------------------
-def test_get_habits_filtered_by_user(client, db_session):
-    user_a = create_test_user(db_session)
-    user_b = create_test_user(db_session)
+# ── Ownership / isolation ─────────────────────────────────────────
 
-    client.post("/habits/", json={"user_id": user_a, "name": "Habit A", "unit": "km", "periodicity": "daily"})
-    client.post("/habits/", json={"user_id": user_b, "name": "Habit B", "unit": "km", "periodicity": "daily"})
+def test_list_only_shows_own_habits(client, db_session, test_user, second_user):
+    # test_user creates one habit via API
+    client.post("/habits/", json={"name": "My Habit", "unit": "km", "periodicity": "daily"})
+    # second_user has a habit inserted directly in DB
+    _db_habit(db_session, second_user.id, name="Other Habit")
 
-    resp_a = client.get(f"/habits/?user_id={user_a}")
-    assert resp_a.status_code == 200
-    data_a = resp_a.json()
-    assert len(data_a) == 1
-    assert data_a[0]["name"] == "Habit A"
-    assert data_a[0]["user_id"] == user_a
-
-    resp_b = client.get(f"/habits/?user_id={user_b}")
-    assert resp_b.status_code == 200
-    data_b = resp_b.json()
-    assert len(data_b) == 1
-    assert data_b[0]["name"] == "Habit B"
-    assert data_b[0]["user_id"] == user_b
+    response = client.get("/habits/")
+    assert response.status_code == 200
+    data = response.json()
+    assert len(data) == 1
+    assert data[0]["name"] == "My Habit"
 
 
-def test_get_habits_no_cross_user_leakage(client, db_session):
-    user_a = create_test_user(db_session)
-    user_b = create_test_user(db_session)
+def test_cannot_read_other_users_habit(client, db_session, second_user):
+    other_habit_id = _db_habit(db_session, second_user.id)
+    response = client.get(f"/habits/{other_habit_id}")
+    assert response.status_code == 403
 
-    client.post("/habits/", json={"user_id": user_a, "name": "Secret Habit", "unit": "раз", "periodicity": "daily"})
 
-    resp = client.get(f"/habits/?user_id={user_b}")
-    assert resp.status_code == 200
-    assert resp.json() == []
+def test_cannot_update_other_users_habit(client, db_session, second_user):
+    other_habit_id = _db_habit(db_session, second_user.id)
+    response = client.put(f"/habits/{other_habit_id}", json={"name": "Hijacked"})
+    assert response.status_code == 403
+
+
+def test_cannot_delete_other_users_habit(client, db_session, second_user):
+    other_habit_id = _db_habit(db_session, second_user.id)
+    response = client.delete(f"/habits/{other_habit_id}")
+    assert response.status_code == 403
+
+
+# ── Authentication required ───────────────────────────────────────
+
+def test_habits_requires_auth(unauth_client):
+    assert unauth_client.get("/habits/").status_code == 401
+    assert unauth_client.post("/habits/", json={"name": "x", "unit": "y"}).status_code == 401

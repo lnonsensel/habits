@@ -17,50 +17,56 @@ backend/
 │   │       ├── redis_exceptions.py    # RateLimitExceededError, LockNotAcquiredError
 │   │       └── exception_handlers.py  # Глобальный handler → JSONResponse
 │   │
+│   ├── dependencies/              # FastAPI зависимости
+│   │   └── auth.py                # get_current_user → декодирует Bearer JWT → User
+│   │
 │   ├── models/                    # SQLAlchemy ORM (таблицы БД)
 │   │   ├── enums.py               # Все Enum-ы проекта
-│   │   ├── user.py                # User, Session
+│   │   ├── user.py                # User
+│   │   ├── session.py             # Session (DateTime, не Time)
 │   │   ├── habit.py               # Habit
 │   │   ├── habit_record.py        # HabitRecord
 │   │   ├── goal.py                # Goal
 │   │   ├── goal_record.py         # GoalRecord
-│   │   ├── notification.py        # Notification
-│   │   ├── api_key.py             # APIKey
+│   │   ├── notification.py        # Notification (DateTime, не Time)
+│   │   ├── api_key.py             # APIKey (DateTime, не Time)
 │   │   └── audit_log.py           # AuditLog
 │   │
 │   ├── schemas/                   # Pydantic DTO (валидация запросов/ответов)
-│   │   ├── users.py               # UserCreate, UserUpdate, UserResponse, LoginRequest
+│   │   ├── users.py               # UserCreate, UserUpdate, UserResponse,
+│   │   │                          # LoginRequest, TokenResponse
 │   │   ├── habits.py
 │   │   ├── habit_records.py
 │   │   ├── goals.py
 │   │   ├── goal_records.py
-│   │   ├── notifications.py
-│   │   └── api_keys.py
+│   │   ├── notifications.py       # scheduled_at/sent_at/created_at → datetime
+│   │   └── api_keys.py            # expires_at/created_at/revoked_at → datetime
 │   │
 │   ├── crud/                      # Операции с БД
 │   │   ├── base.py                # CRUDBase[Model, Create, Update] — generic класс
-│   │   ├── router_factory.py      # create_crud_router() — фабрика CRUD-маршрутов
+│   │   ├── router_factory.py      # create_crud_router() — с JWT-auth и ownership check
 │   │   ├── users.py               # UserCRUD (+ get_by_email, hashing)
 │   │   ├── notifications.py       # NotificationCRUD (+ Celery dispatch)
 │   │   └── [entity].py            # Остальные — наследуют CRUDBase без изменений
 │   │
 │   ├── routers/                   # FastAPI роутеры (HTTP-слой)
 │   │   ├── __init__.py            # Список всех роутеров
-│   │   ├── auth.py                # /auth/register, /auth/login (+ rate limit)
-│   │   ├── sse.py                 # /notifications/stream, /notifications/publish
-│   │   ├── admin.py               # /admin/* (Basic Auth)
+│   │   ├── auth.py                # /auth/register, /auth/login → TokenResponse
+│   │   ├── sse.py                 # /notifications/stream (auth + ownership)
+│   │   ├── admin.py               # /api/admin/* (HTTP Basic, 503 если env не задан)
 │   │   ├── system.py              # /health, /health/db
 │   │   └── crud/                  # Автогенерированные CRUD-маршруты
 │   │
 │   ├── services/
 │   │   ├── auth/
-│   │   │   └── auth_service.py    # AuthService: register_user, login_user
+│   │   │   ├── auth_service.py    # AuthService: register_user, login_user (bcrypt)
+│   │   │   └── jwt_service.py     # create_access_token, decode_access_token (HS256)
 │   │   └── redis/
 │   │       ├── client.py          # init_redis, close_redis, get_redis
-│   │       ├── cache.py           # CacheService: get/set/delete/invalidate_prefix
+│   │       ├── cache.py           # CacheService: SCAN-based invalidate_prefix
 │   │       ├── sessions.py        # SessionService: create/get/delete (sliding TTL)
 │   │       ├── rate_limit.py      # RateLimitService: sliding window (sorted set)
-│   │       ├── locks.py           # LockService: NX SET с ownership token
+│   │       ├── locks.py           # LockService: NX SET + Lua atomic release
 │   │       └── pubsub.py          # PubSubService: publish/subscribe (async gen)
 │   │
 │   └── tasks/                     # Celery
@@ -68,7 +74,10 @@ backend/
 │       ├── notifications.py       # send_notification (max 3 retries)
 │       └── periodic.py            # check_streaks, send_daily_reminders, ...
 │
-├── alembic/                       # Миграции БД
+├── alembic/
+│   └── versions/
+│       ├── 632ab30163c5_initial_commit.py
+│       └── cfc17320ce2d_fix_time_to_datetime_fields.py
 ├── tests/                         # Тесты (integration, redis, tasks)
 ├── Dockerfile
 ├── Makefile
@@ -82,7 +91,8 @@ HTTP Request
     │
     ▼
 ┌──────────────────────────────────────────────┐
-│                  Middleware                   │
+│              Middleware                       │
+│  GlobalRateLimitMiddleware (X-Real-IP)        │
 │  log_requests: METHOD PATH → STATUS (Xms)    │
 └──────────────────────────────────────────────┘
     │
@@ -90,44 +100,54 @@ HTTP Request
 ┌──────────────────────────────────────────────┐
 │                   Router                      │
 │  Валидация path/query params (Pydantic)       │
-│  Вызов зависимостей: get_session, get_redis   │
-│  Auth зависимости (rate limit, Basic Auth)    │
+│  get_current_user() → декодирует Bearer JWT   │
+│  get_session, get_redis                       │
+│  Per-endpoint rate limit (/auth/*)            │
 └──────────────────────────────────────────────┘
     │
     ├──► CRUD layer (CRUDBase / NotificationCRUD)
-    │        │
+    │        │  ownership check: obj.user_id == current_user.id
     │        ├──► PostgreSQL (SQLAlchemy Session)
-    │        └──► Redis Cache (CacheService)
+    │        └──► Redis Cache (CacheService, SCAN-based)
     │
-    └──► Service layer (AuthService, RateLimitService, ...)
+    └──► Service layer (AuthService, JWTService, RateLimitService, ...)
              │
-             └──► Redis / bcrypt / ...
+             └──► Redis / bcrypt / JWT (HS256)
 ```
 
 ## CRUD Factory
 
-Фабрика `create_crud_router()` генерирует 5 стандартных эндпоинтов для любой сущности из одного вызова:
+Фабрика `create_crud_router()` генерирует 5 стандартных эндпоинтов для любой сущности. Все эндпоинты требуют Bearer-токен и применяют проверку владельца.
 
 ```python
-notifications_crud_router = create_crud_router(
-    prefix="/notifications",
-    crud=notifications_crud,
-    create_schema=NotificationCreate,
-    response_schema=NotificationResponse,
-    update_schema=NotificationUpdate,
-    tags=["Notifications"],
+habits_crud_router = create_crud_router(
+    prefix="/habits",
+    crud=habits_crud,
+    create_schema=HabitCreate,
+    response_schema=HabitResponse,
+    update_schema=HabitUpdate,
+    tags=["Habits"],
+)
+
+# Для /users — пользователь управляет только своим аккаунтом
+users_crud_router = create_crud_router(
+    prefix="/users",
+    ...,
+    current_user_is_resource=True,
 )
 ```
 
 Что генерируется автоматически:
 
-| Метод | Путь | Кеш |
-|---|---|---|
-| `POST` | `/{resource}/` | инвалидация list |
-| `GET` | `/{resource}/` | TTL 60s |
-| `GET` | `/{resource}/{id}` | TTL 300s |
-| `PUT` | `/{resource}/{id}` | инвалидация item + list |
-| `DELETE` | `/{resource}/{id}` | инвалидация item + list |
+| Метод | Путь | Auth | Ownership | Кеш |
+|---|---|---|---|---|
+| `POST` | `/{resource}/` | ✅ Bearer | `user_id` → из токена | инвалидация list |
+| `GET` | `/{resource}/` | ✅ Bearer | фильтр по `current_user.id` | TTL 60s |
+| `GET` | `/{resource}/{id}` | ✅ Bearer | `obj.user_id == current_user.id` | TTL 300s |
+| `PUT` | `/{resource}/{id}` | ✅ Bearer | `obj.user_id == current_user.id` | инвалидация item + list |
+| `DELETE` | `/{resource}/{id}` | ✅ Bearer | `obj.user_id == current_user.id` | инвалидация item + list |
+
+Лимит на количество записей: `limit = min(limit, 200)` — защита от выгрузки всей таблицы одним запросом.
 
 ## Redis — использование по базам
 
@@ -148,10 +168,8 @@ notifications_crud_router = create_crud_router(
 | `rate:{type}:{ip}` | Размер окна | RateLimitService | Sliding window rate limit |
 | `sse:notifications:{user_id}` | — | PubSubService | SSE pub/sub канал |
 
-!!! warning "CacheService.invalidate_prefix — O(N)"
-    `invalidate_prefix` использует команду `KEYS {prefix}:*` — O(N) по числу ключей в Redis.
-    На небольших объёмах (staging) это незначительно. При тысячах ключей может блокировать Redis.
-    Для production рекомендуется перейти на `SCAN` или использовать отдельный Redis для кеша.
+!!! info "CacheService.invalidate_prefix — итеративный SCAN"
+    `invalidate_prefix` использует `SCAN` с курсором вместо блокирующей команды `KEYS`. Это безопасно в production при любом количестве ключей.
 
 ## Kubernetes — схема ресурсов
 
@@ -183,7 +201,9 @@ docker compose up
                        │      init_redis()  ← создать Redis connection pool
                        │
                        ├── register routers (system, auth, sse, admin, 7×crud)
+                       │      └── все CRUD: Depends(get_current_user)
                        ├── add_exception_handler(AppError, ...)
+                       ├── add_middleware(GlobalRateLimitMiddleware)
                        └── add_middleware(log_requests)
 ```
 

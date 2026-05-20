@@ -78,7 +78,7 @@ def send_notification(self, notification_id: str) -> None:
             id=notification_id,
             obj_in=NotificationUpdate(
                 status=NotificationStatus.SENT,
-                sent_at=datetime.now(timezone.utc).time(),
+                sent_at=datetime.now(timezone.utc),
             ),
         )
         logger.info("Notification %s sent via %s", notification_id, notification.channel)

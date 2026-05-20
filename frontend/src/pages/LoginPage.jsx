@@ -202,8 +202,8 @@ export default function LoginPage() {
     setLoading(true)
     setServerError('')
     try {
-      const user = await loginApi(form)
-      login(user)
+      const tokenResponse = await loginApi(form)
+      login(tokenResponse)
       navigate('/')
     } catch (err) {
       setServerError(err.detail ?? 'Ошибка входа. Проверьте данные.')

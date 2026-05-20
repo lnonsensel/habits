@@ -1,6 +1,6 @@
 # app/schemas/goal.py
 from pydantic import BaseModel, Field, ConfigDict
-from datetime import datetime, time
+from datetime import datetime
 from uuid import UUID
 from typing import Optional
 from decimal import Decimal
@@ -23,7 +23,7 @@ class GoalBase(BaseModel):
 
 
 class GoalCreate(GoalBase):
-    user_id: UUID = Field(..., description="ID пользователя, владельца цели")
+    user_id: Optional[UUID] = Field(None, description="ID пользователя — инжектируется из токена")
 
 
 class GoalUpdate(BaseModel):

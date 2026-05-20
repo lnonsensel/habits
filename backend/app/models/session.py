@@ -1,11 +1,12 @@
 import uuid
 from sqlalchemy import (
     Column,
+    DateTime,
     ForeignKey,
     String,
-    Time,
 )
 from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.sql import func
 
 from app.core.database import Base
 
@@ -26,6 +27,6 @@ class Session(Base):
     refresh_token_hash = Column(String(255))
     ip = Column(String(255))
     user_agent = Column(String(255))
-    expires_at = Column(Time(timezone=True), nullable=True)
-    created_at = Column(Time(timezone=True), nullable=False)
-    revoked_at = Column(Time(timezone=True), nullable=True)
+    expires_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    revoked_at = Column(DateTime(timezone=True), nullable=True)

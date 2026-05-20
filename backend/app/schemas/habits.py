@@ -2,13 +2,12 @@ from datetime import datetime
 from typing import Optional
 from uuid import UUID
 from pydantic import ConfigDict, Field, BaseModel
-from sqlalchemy import desc
 
 from app.models.enums import Periodicity
 
 
 class HabitBase(BaseModel):
-    user_id: UUID = Field(..., description="User ID, owner of habit")
+    user_id: Optional[UUID] = Field(None, description="User ID, owner of habit — injected from token")
     name: str = Field(..., max_length=255, description="Name of habit")
     description: Optional[str] = Field(
         None, max_length=1024, description="Description of habit"

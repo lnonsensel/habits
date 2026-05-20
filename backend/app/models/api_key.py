@@ -1,9 +1,9 @@
 import uuid
 from sqlalchemy import (
     Column,
+    DateTime,
     ForeignKey,
     String,
-    Time,
 )
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.sql import func
@@ -27,6 +27,6 @@ class APIKey(Base):
     name = Column(String(255), nullable=False)
     key_hash = Column(String(255), nullable=False)
     scopes = Column(JSONB, default=dict)
-    expires_at = Column(Time(timezone=True), nullable=True)
-    created_at = Column(Time(timezone=True), nullable=False, server_default=func.now())
-    revoked_at = Column(Time(timezone=True), nullable=True)
+    expires_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    revoked_at = Column(DateTime(timezone=True), nullable=True)

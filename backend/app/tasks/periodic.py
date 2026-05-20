@@ -25,7 +25,7 @@ def _make_notification(user_id, event, payload=None) -> Notification:
         event=event,
         payload=payload or {},
         status=NotificationStatus.PENDING,
-        scheduled_at=datetime.now(timezone.utc).time(),
+        scheduled_at=datetime.now(timezone.utc),
     )
 
 

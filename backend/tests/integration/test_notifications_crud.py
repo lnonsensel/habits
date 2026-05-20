@@ -1,124 +1,141 @@
+"""
+Notifications CRUD integration tests.
+
+Key changes from original:
+- user_id is injected from token (optional in body, ignored if supplied)
+- scheduled_at / sent_at are ISO 8601 datetime strings, not bare time strings
+"""
 from uuid import uuid4
-from tests.integration.test_habits_crud import create_test_user
+from datetime import datetime, timezone
 
 
-def notification_payload(user_id):
+def _now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _notification_payload():
     return {
-        "user_id": user_id,
         "channel": "email",
         "event": "goal_completed",
-        "scheduled_at": "12:00:00",
+        "scheduled_at": _now_iso(),
         "payload": {"message": "You completed a goal!"},
     }
 
 
-# ------------------------------------------------------------
-# Test CRUD operations for /notifications
-# ------------------------------------------------------------
-def test_create_notification(client, db_session):
-    user_id = create_test_user(db_session)
-    payload = notification_payload(user_id)
-    response = client.post("/notifications/", json=payload)
-    assert response.status_code == 201
+# ── Create ───────────────────────────────────────────────────────
+
+def test_create_notification(client, test_user):
+    response = client.post("/notifications/", json=_notification_payload())
+    assert response.status_code == 201, response.text
     data = response.json()
     assert data["channel"] == "email"
     assert data["event"] == "goal_completed"
-    assert data["user_id"] == user_id
-    assert data["scheduled_at"].startswith("12:00:00")
+    assert data["user_id"] == str(test_user.id)
     assert data["retry_count"] == 0
     assert data["sent_at"] is None
     assert "id" in data
     assert "created_at" in data
+    assert "scheduled_at" in data
 
 
-def test_create_notification_missing_required_field(client, db_session):
-    user_id = create_test_user(db_session)
-    payload = notification_payload(user_id)
+def test_create_notification_missing_channel(client):
+    payload = _notification_payload()
     payload.pop("channel")
-    response = client.post("/notifications/", json=payload)
-    assert response.status_code == 422
+    assert client.post("/notifications/", json=payload).status_code == 422
 
 
-def test_get_notifications_empty(client, db_session):
-    response = client.get("/notifications/")
-    assert response.status_code == 200
-    assert response.json() == []
+def test_create_notification_missing_scheduled_at(client):
+    payload = _notification_payload()
+    payload.pop("scheduled_at")
+    assert client.post("/notifications/", json=payload).status_code == 422
 
 
-def test_get_notifications_list(client, db_session):
-    user_id = create_test_user(db_session)
-    notif1 = client.post("/notifications/", json=notification_payload(user_id)).json()
-    notif2 = client.post(
-        "/notifications/",
-        json={**notification_payload(user_id), "event": "daily_remainder"},
-    ).json()
-    response = client.get("/notifications/")
-    assert response.status_code == 200
-    data = response.json()
+# ── List ─────────────────────────────────────────────────────────
+
+def test_get_notifications_empty(client):
+    assert client.get("/notifications/").json() == []
+
+
+def test_get_notifications_list(client):
+    n1 = client.post("/notifications/", json=_notification_payload()).json()
+    n2 = client.post("/notifications/", json={**_notification_payload(), "event": "daily_remainder"}).json()
+    data = client.get("/notifications/").json()
     assert len(data) == 2
-    assert data[0]["id"] == notif1["id"]
-    assert data[1]["id"] == notif2["id"]
+    ids = {d["id"] for d in data}
+    assert n1["id"] in ids and n2["id"] in ids
 
 
-def test_get_one_notification(client, db_session):
-    user_id = create_test_user(db_session)
-    notif = client.post("/notifications/", json=notification_payload(user_id)).json()
-    notif_id = notif["id"]
+# ── Read one ─────────────────────────────────────────────────────
+
+def test_get_one_notification(client):
+    notif_id = client.post("/notifications/", json=_notification_payload()).json()["id"]
     response = client.get(f"/notifications/{notif_id}")
     assert response.status_code == 200
-    assert response.json()["id"] == notif_id
     assert response.json()["channel"] == "email"
 
 
 def test_get_one_notification_not_found(client):
-    response = client.get(f"/notifications/{uuid4()}")
-    assert response.status_code == 404
+    assert client.get(f"/notifications/{uuid4()}").status_code == 404
 
 
-def test_update_notification(client, db_session):
-    user_id = create_test_user(db_session)
-    notif = client.post("/notifications/", json=notification_payload(user_id)).json()
-    notif_id = notif["id"]
+# ── Update ───────────────────────────────────────────────────────
 
-    update_payload = {"status": "sent", "sent_at": "13:00:00", "retry_count": 1}
-    response = client.put(f"/notifications/{notif_id}", json=update_payload)
-
-    # -- ASSERT RESPONSE FROM UPDATE REQUEST --
-    assert response.status_code == 200
-    updated = response.json()
-    assert updated["status"] == "sent"
-    assert updated["sent_at"].startswith("13:00:00")
-    assert updated["retry_count"] == 1
-    assert updated["channel"] == notif["channel"]
-
-    # -- ASSERT CHECK IF NOTIFICATION UPDATED --
-    response = client.get(f"/notifications/{notif_id}")
+def test_update_notification(client):
+    notif_id = client.post("/notifications/", json=_notification_payload()).json()["id"]
+    sent_time = _now_iso()
+    response = client.put(
+        f"/notifications/{notif_id}",
+        json={"status": "sent", "sent_at": sent_time, "retry_count": 1},
+    )
     assert response.status_code == 200
     updated = response.json()
     assert updated["status"] == "sent"
     assert updated["retry_count"] == 1
+    assert updated["sent_at"] is not None
 
 
 def test_update_notification_not_found(client):
-    response = client.put(f"/notifications/{uuid4()}", json={"retry_count": 1})
-    assert response.status_code == 404
+    assert client.put(f"/notifications/{uuid4()}", json={"retry_count": 1}).status_code == 404
 
 
-def test_delete_notification(client, db_session):
-    user_id = create_test_user(db_session)
-    notif = client.post("/notifications/", json=notification_payload(user_id)).json()
-    notif_id = notif["id"]
+# ── Delete ───────────────────────────────────────────────────────
 
-    get_resp = client.get(f"/notifications/{notif_id}")
-    assert get_resp.status_code == 200
-
-    del_resp = client.delete(f"/notifications/{notif_id}")
-    assert del_resp.status_code == 200
-
-    get_again = client.get(f"/notifications/{notif_id}")
-    assert get_again.status_code == 404
+def test_delete_notification(client):
+    notif_id = client.post("/notifications/", json=_notification_payload()).json()["id"]
+    assert client.delete(f"/notifications/{notif_id}").status_code == 200
+    assert client.get(f"/notifications/{notif_id}").status_code == 404
 
 
 def test_delete_notification_not_found(client):
-    response = client.delete(f"/notifications/{uuid4()}")
-    assert response.status_code == 404
+    assert client.delete(f"/notifications/{uuid4()}").status_code == 404
+
+
+# ── Ownership ────────────────────────────────────────────────────
+
+def test_only_own_notifications_listed(client, db_session, test_user, second_user):
+    from app.models.notification import Notification
+    from app.models.enums import NotificationChannel, NotificationEvent, NotificationStatus
+    from datetime import timezone
+
+    client.post("/notifications/", json=_notification_payload())
+
+    other = Notification(
+        user_id=second_user.id,
+        channel=NotificationChannel.EMAIL,
+        event=NotificationEvent.GOAL_COMPLETED,
+        payload={},
+        status=NotificationStatus.PENDING,
+        scheduled_at=datetime.now(timezone.utc),
+    )
+    db_session.add(other)
+    db_session.commit()
+
+    data = client.get("/notifications/").json()
+    assert len(data) == 1
+    assert data[0]["user_id"] == str(test_user.id)
+
+
+# ── Authentication required ───────────────────────────────────────
+
+def test_notifications_requires_auth(unauth_client):
+    assert unauth_client.get("/notifications/").status_code == 401

@@ -17,5 +17,5 @@ def db_health_check(db: Session = Depends(get_session)):
     try:
         db.execute(text("SELECT 1"))
         return {"status": "ok", "database": "connected"}
-    except Exception as e:
-        return {"status": "error", "database": "disconnected", "detail": str(e)}
+    except Exception:
+        return {"status": "error", "database": "disconnected"}

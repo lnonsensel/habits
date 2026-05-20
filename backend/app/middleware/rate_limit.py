@@ -34,7 +34,11 @@ class GlobalRateLimitMiddleware(BaseHTTPMiddleware):
         if any(request.url.path.startswith(p) for p in _EXEMPT_PREFIXES):
             return await call_next(request)
 
-        client_ip = request.client.host if request.client else "unknown"
+        client_ip = (
+            request.headers.get("X-Real-IP")
+            or request.headers.get("X-Forwarded-For", "").split(",")[0].strip()
+            or (request.client.host if request.client else "unknown")
+        )
         key = f"rate:global:{client_ip}"
 
         try:

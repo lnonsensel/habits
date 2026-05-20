@@ -6,6 +6,18 @@
 
 ---
 
+## Аутентификация
+
+Все эндпоинты, кроме `/auth/*`, `/health` и `/metrics`, требуют заголовок:
+
+```
+Authorization: Bearer <access_token>
+```
+
+Токен получается через `POST /auth/login/`. При отсутствии заголовка или невалидном токене — `401 Unauthorized`.
+
+---
+
 ## System
 
 ### `GET /health`
@@ -14,7 +26,7 @@
 
 **Ответ `200`:**
 ```json
-{ "status": "ok", "timestamp": "2026-05-18T12:00:00.000Z" }
+{ "status": "ok", "timestamp": "2026-05-21T12:00:00.000Z" }
 ```
 
 ### `GET /health/db`
@@ -32,7 +44,7 @@
 
 ### `POST /auth/register/`
 
-Регистрация нового пользователя.
+Регистрация нового пользователя. Возвращает данные пользователя (без токена — используйте `/auth/login/` для получения токена).
 
 **Rate limit:** 5 запросов за 10 минут с одного IP.
 
@@ -46,7 +58,8 @@
 | `timezone` | string | — | Часовой пояс (default: `UTC`) |
 | `locale` | string | — | Язык (default: `en`) |
 
-**Ответ `201`:**
+**Ответ `201`:** `UserResponse`
+
 ```json
 {
   "id": "550e8400-e29b-41d4-a716-446655440000",
@@ -54,8 +67,8 @@
   "auth_provider": "local",
   "timezone": "Europe/Moscow",
   "locale": "ru",
-  "created_at": "2026-05-18T12:00:00Z",
-  "updated_at": "2026-05-18T12:00:00Z",
+  "created_at": "2026-05-21T12:00:00Z",
+  "updated_at": "2026-05-21T12:00:00Z",
   "last_login_at": null
 }
 ```
@@ -72,7 +85,7 @@ curl -X POST http://localhost:3000/auth/register/ \
 
 ### `POST /auth/login/`
 
-Вход в систему.
+Вход в систему. Возвращает JWT-токен.
 
 **Rate limit:** 10 запросов за 1 минуту с одного IP.
 
@@ -83,8 +96,32 @@ curl -X POST http://localhost:3000/auth/register/ \
 | `email` | string (email) | Email-адрес |
 | `password` | string | Пароль |
 
-**Ответ `200`:** `UserResponse` (см. выше)  
+**Ответ `200`:** `TokenResponse`
+
+```json
+{
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "token_type": "bearer",
+  "user": {
+    "id": "550e8400-e29b-41d4-a716-446655440000",
+    "email": "user@example.com",
+    "auth_provider": "local",
+    "timezone": "UTC",
+    "locale": "en",
+    "created_at": "2026-05-21T12:00:00Z",
+    "updated_at": "2026-05-21T12:00:00Z",
+    "last_login_at": "2026-05-21T14:30:00Z"
+  }
+}
+```
+
 **Коды ошибок:** `401` неверные данные, `429` rate limit.
+
+```bash
+TOKEN=$(curl -s -X POST http://localhost:3000/auth/login/ \
+  -H "Content-Type: application/json" \
+  -d '{"email":"user@example.com","password":"secret123"}' | jq -r .access_token)
+```
 
 ---
 
@@ -92,15 +129,20 @@ curl -X POST http://localhost:3000/auth/register/ \
 
 Все 7 ресурсов используют единый шаблон, сгенерированный `create_crud_router()`.
 
+!!! note "Аутентификация обязательна"
+    Все CRUD-эндпоинты требуют `Authorization: Bearer <token>`. Данные автоматически фильтруются по текущему пользователю — клиент видит только свои ресурсы.
+
 ### Общие параметры GET-списка
 
 | Параметр | Тип | Default | Описание |
 |---|---|---|---|
 | `skip` | int | 0 | Смещение (pagination) |
-| `limit` | int | 1000 | Максимум записей |
-| `user_id` | UUID | — | Фильтр по пользователю |
+| `limit` | int | 100 | Максимум записей (max: 200) |
 | `habit_id` | UUID | — | Фильтр по привычке (для habit_records) |
 | `goal_id` | UUID | — | Фильтр по цели (для goal_records) |
+
+!!! info "user_id не нужен"
+    Параметр `user_id` игнорируется — фильтрация автоматически применяется по пользователю из токена.
 
 ### Коды ответов
 
@@ -108,64 +150,65 @@ curl -X POST http://localhost:3000/auth/register/ \
 |---|---|
 | `200` | Успех |
 | `201` | Создано |
+| `401` | Нет токена или токен невалиден |
+| `403` | Ресурс принадлежит другому пользователю |
 | `404` | Не найдено |
 | `409` | Конфликт (дубликат) |
 | `422` | Ошибка валидации |
+| `429` | Rate limit |
 
 ---
 
 ### Users `/users`
 
+Пользователь может читать, изменять и удалять **только свой аккаунт**. `POST /users/` запрещён — используйте `/auth/register/`.
+
 ```bash
-# Создать пользователя
-curl -X POST http://localhost:3000/users/ \
-  -H "Content-Type: application/json" \
-  -d '{"email":"new@example.com","password":"pass1234","auth_provider":"local"}'
+# Получить свой профиль
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:3000/users/<my-uuid>
 
-# Список пользователей
-curl "http://localhost:3000/users/?limit=10"
-
-# Получить пользователя
-curl http://localhost:3000/users/{id}
-
-# Обновить
-curl -X PUT http://localhost:3000/users/{id} \
+# Обновить профиль
+curl -X PUT http://localhost:3000/users/<my-uuid> \
+  -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"timezone":"Europe/Moscow","locale":"ru"}'
 
-# Удалить
-curl -X DELETE http://localhost:3000/users/{id}
+# Удалить аккаунт
+curl -X DELETE http://localhost:3000/users/<my-uuid> \
+  -H "Authorization: Bearer $TOKEN"
 ```
 
-**UserCreate:** `email`, `password` (opt), `auth_provider`, `timezone` (opt), `locale` (opt)  
-**UserUpdate:** `email` (opt), `password` (opt), `timezone` (opt), `locale` (opt)
+**UserUpdate:** `email` (opt), `password` (opt, 8–100 символов), `timezone` (opt), `locale` (opt)
 
 ---
 
 ### Habits `/habits`
 
+`user_id` в теле запроса игнорируется — берётся из токена автоматически.
+
 ```bash
 # Создать привычку
 curl -X POST http://localhost:3000/habits/ \
+  -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"user_id":"<uuid>","name":"Morning run","unit":"km","periodicity":"daily","target_value":5}'
+  -d '{"name":"Morning run","unit":"km","periodicity":"daily","target_value":5}'
 
-# Список привычек пользователя
-curl "http://localhost:3000/habits/?user_id=<uuid>"
+# Список своих привычек
+curl -H "Authorization: Bearer $TOKEN" http://localhost:3000/habits/
 ```
 
 **HabitCreate:**
 
 | Поле | Тип | Обязательно | Описание |
 |---|---|---|---|
-| `user_id` | UUID | ✅ | Владелец |
 | `name` | string | ✅ | Название (max 255) |
 | `unit` | string | ✅ | Единица измерения |
 | `periodicity` | enum | — | `daily`/`weekly`/`monthly` (default: `daily`) |
 | `description` | string | — | Описание |
 | `target_value` | int | — | Целевое значение |
 
-**HabitResponse** добавляет: `id`, `created_at`, `archived_at`.
+**HabitResponse** добавляет: `id`, `user_id`, `created_at`, `archived_at`.
 
 ---
 
@@ -173,15 +216,17 @@ curl "http://localhost:3000/habits/?user_id=<uuid>"
 
 ```bash
 curl -X POST http://localhost:3000/habit_records/ \
+  -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"user_id":"<uuid>","habit_id":"<uuid>","value":5,"notes":"Felt good"}'
+  -d '{"habit_id":"<uuid>","value":5,"notes":"Felt good"}'
 
-curl "http://localhost:3000/habit_records/?user_id=<uuid>&habit_id=<uuid>"
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:3000/habit_records/?habit_id=<uuid>"
 ```
 
-**HabitRecordCreate:** `user_id`, `habit_id`, `value` (int), `notes` (opt)  
+**HabitRecordCreate:** `habit_id`, `value` (int), `notes` (opt)  
 **HabitRecordUpdate:** `value` (opt), `notes` (opt)  
-**HabitRecordResponse** добавляет: `id`, `timestamp`
+**HabitRecordResponse** добавляет: `id`, `user_id`, `timestamp`
 
 ---
 
@@ -189,11 +234,12 @@ curl "http://localhost:3000/habit_records/?user_id=<uuid>&habit_id=<uuid>"
 
 ```bash
 curl -X POST http://localhost:3000/goals/ \
+  -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"user_id":"<uuid>","name":"Run 100km","start_date":"2026-01-01T00:00:00Z","end_date":"2026-12-31T00:00:00Z","target_value":100}'
+  -d '{"name":"Run 100km","start_date":"2026-01-01T00:00:00Z","end_date":"2026-12-31T00:00:00Z","target_value":100}'
 ```
 
-**GoalCreate:** `user_id`, `name`, `start_date`, `end_date`, `description` (opt), `habit_id` (opt), `target_value` (opt)
+**GoalCreate:** `name`, `start_date`, `end_date`, `description` (opt), `habit_id` (opt), `target_value` (opt)
 
 ---
 
@@ -201,10 +247,12 @@ curl -X POST http://localhost:3000/goals/ \
 
 ```bash
 curl -X POST http://localhost:3000/goal_records/ \
+  -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"goal_id":"<uuid>","value":10,"source":"manual"}'
 
-curl "http://localhost:3000/goal_records/?goal_id=<uuid>"
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:3000/goal_records/?goal_id=<uuid>"
 ```
 
 **GoalRecordCreate:** `goal_id`, `value`, `source` (`manual`/`habit_auto`/`api`)
@@ -215,10 +263,11 @@ curl "http://localhost:3000/goal_records/?goal_id=<uuid>"
 
 ```bash
 curl -X POST http://localhost:3000/notifications/ \
+  -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"user_id":"<uuid>","channel":"email","event":"daily_remainder","scheduled_at":"08:00:00"}'
+  -d '{"channel":"email","event":"daily_remainder","scheduled_at":"2026-05-21T08:00:00Z"}'
 
-curl "http://localhost:3000/notifications/?user_id=<uuid>"
+curl -H "Authorization: Bearer $TOKEN" http://localhost:3000/notifications/
 ```
 
 При создании уведомления автоматически ставится Celery-задача `send_notification.delay()`.
@@ -227,11 +276,10 @@ curl "http://localhost:3000/notifications/?user_id=<uuid>"
 
 | Поле | Тип | Описание |
 |---|---|---|
-| `user_id` | UUID | Получатель |
 | `channel` | enum | `email` / `push` / `webhook` |
 | `event` | enum | `goal_completed` / `daily_remainder` / `streak_lost` / `summary_weekly` |
-| `scheduled_at` | time | Время отправки (только время суток) |
-| `payload` | object | Произвольные данные |
+| `scheduled_at` | datetime (ISO 8601) | Дата и время отправки (timezone-aware) |
+| `payload` | object | Произвольные данные (default: `{}`) |
 
 **NotificationUpdate:** `status`, `sent_at`, `retry_count`
 
@@ -240,17 +288,13 @@ curl "http://localhost:3000/notifications/?user_id=<uuid>"
 ### API Keys `/api_keys`
 
 ```bash
-# Создать ключ
 curl -X POST http://localhost:3000/api_keys/ \
+  -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"user_id":"<uuid>","name":"My App Key","scopes":{"read":true}}'
+  -d '{"name":"My App Key","scopes":{"read":true}}'
 ```
 
-!!! danger "API ключ виден только один раз"
-    Сам ключ возвращается **только при создании** в поле `key`. Сохраните его сразу — повторно получить невозможно.
-
-**APIKeyCreate:** `user_id`, `name`, `scopes` (dict, opt), `expires_at` (time, opt)  
-**APIKeyCreatedResponse** добавляет: `id`, `user_id`, `created_at`, `revoked_at`, **`key`** (только здесь!)
+**APIKeyCreate:** `name`, `scopes` (dict, opt), `expires_at` (datetime, opt)
 
 ---
 
@@ -258,17 +302,9 @@ curl -X POST http://localhost:3000/api_keys/ \
 
 ### `GET /notifications/stream/{user_id}`
 
-Открывает Server-Sent Events стрим для пользователя.
+Открывает Server-Sent Events стрим для пользователя. Требует Bearer-токен; `user_id` в пути должен совпадать с пользователем из токена — иначе `403 Forbidden`.
 
 **Content-Type:** `text/event-stream`
-
-**Заголовки ответа:**
-
-| Заголовок | Значение |
-|---|---|
-| `Cache-Control` | `no-cache` |
-| `Connection` | `keep-alive` |
-| `X-Accel-Buffering` | `no` |
 
 **Формат событий:**
 
@@ -288,29 +324,8 @@ data: {"event":"goal_completed","payload":{"goal_id":"..."}}\n\n
 | `summary_weekly` | Еженедельный отчёт |
 
 ```bash
-curl -N "http://localhost:3000/notifications/stream/<user-uuid>"
-```
-
----
-
-### `POST /notifications/publish`
-
-Публикует уведомление в SSE-стрим пользователя без сохранения в БД.
-
-**Тело:**
-
-| Поле | Тип | Описание |
-|---|---|---|
-| `user_id` | UUID | Получатель |
-| `event` | enum | Тип события |
-| `payload` | object | Произвольные данные (default: `{}`) |
-
-**Ответ:** `204 No Content`
-
-```bash
-curl -X POST http://localhost:3000/notifications/publish \
-  -H "Content-Type: application/json" \
-  -d '{"user_id":"<uuid>","event":"streak_lost","payload":{"habit":"Morning run"}}'
+curl -N -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:3000/notifications/stream/<user-uuid>"
 ```
 
 ---
@@ -320,10 +335,10 @@ curl -X POST http://localhost:3000/notifications/publish \
 Все эндпоинты требуют **HTTP Basic Auth** (credentials из `.admin.env`).
 
 ```bash
-curl -u admin:password http://localhost:3000/admin/stats
+curl -u admin:password http://localhost:3000/api/admin/stats
 ```
 
-### `GET /admin/stats`
+### `GET /api/admin/stats`
 
 **Ответ `200`:**
 ```json
@@ -339,7 +354,7 @@ curl -u admin:password http://localhost:3000/admin/stats
 
 ---
 
-### `GET /admin/users`
+### `GET /api/admin/users`
 
 | Параметр | Тип | Описание |
 |---|---|---|
@@ -347,21 +362,9 @@ curl -u admin:password http://localhost:3000/admin/stats
 | `limit` | int | Максимум (default 50) |
 | `search` | string | Поиск по email (ILIKE) |
 
-**Ответ `200`:**
-```json
-[{
-  "id": "<uuid>",
-  "email": "user@example.com",
-  "auth_provider": "local",
-  "created_at": "2026-01-01T00:00:00Z",
-  "last_login_at": "2026-05-18T10:00:00Z",
-  "habits_count": 5
-}]
-```
-
 ---
 
-### `DELETE /admin/users/{user_id}`
+### `DELETE /api/admin/users/{user_id}`
 
 Удаляет пользователя и все связанные данные (каскадное удаление).
 
@@ -369,17 +372,34 @@ curl -u admin:password http://localhost:3000/admin/stats
 
 ---
 
-### `GET /admin/notifications`
+### `GET /api/admin/notifications`
 
 | Параметр | Значения | Описание |
 |---|---|---|
 | `filter_status` | `all`, `pending`, `sent`, `failed` | Фильтр по статусу |
-| `skip` | int | Смещение |
-| `limit` | int | Максимум (default 50) |
+| `skip`, `limit` | — | Пагинация |
 
 ---
 
-### `POST /admin/notifications/{notification_id}/retry`
+### `POST /api/admin/notifications/send`
+
+Рассылка уведомления всем пользователям или выбранным.
+
+**Тело:**
+```json
+{
+  "recipients": "all",
+  "event": "daily_remainder",
+  "channel": "email",
+  "payload": {}
+}
+```
+
+`recipients` — `"all"` или массив UUID.
+
+---
+
+### `POST /api/admin/notifications/{notification_id}/retry`
 
 Переводит уведомление в статус PENDING (retry_count = 0) и ставит в Celery-очередь.
 
@@ -387,67 +407,27 @@ curl -u admin:password http://localhost:3000/admin/stats
 
 ---
 
-### `GET /admin/habits`
+### `GET /api/admin/habits`
 
 | Параметр | Описание |
 |---|---|
 | `search` | Поиск по email пользователя |
 | `skip`, `limit` | Пагинация |
 
-**Ответ** включает: `id`, `user_email`, `name`, `periodicity`, `target_value`, `records_count`, `created_at`
-
 ---
 
-### `GET /admin/logs`
+### `GET /api/admin/logs`
 
 | Параметр | Значения | Описание |
 |---|---|---|
 | `filter_event` | `all`, `habit_created`, `record_added`, `login`, `api_call` | Фильтр |
 | `skip`, `limit` | — | Пагинация |
 
-**Ответ** включает: `id`, `user_email`, `event`, `context`, `ip`, `created_at`
-
 ---
 
-### `GET /admin/metrics-summary`
+### `GET /api/admin/metrics-summary`
 
-Текущие значения Prometheus-метрик из registry Python-процесса. Данные накапливаются с момента последнего перезапуска backend.
-
-**Ответ `200`:**
-```json
-{
-  "http_total": 1523,
-  "http_by_status": {
-    "2xx": 1490,
-    "3xx": 8,
-    "4xx": 23,
-    "5xx": 2
-  },
-  "avg_latency_ms": 34.7,
-  "crud_ops": {
-    "habits":        { "create": 18, "update": 5,  "delete": 2  },
-    "habit_records": { "create": 310, "update": 0, "delete": 12 },
-    "users":         { "create": 8,  "update": 1,  "delete": 0  }
-  },
-  "habits_active": 42,
-  "users_total": 10,
-  "top_endpoints": [
-    { "handler": "/api/habits/",        "count": 540 },
-    { "handler": "/api/habit-records/", "count": 312 },
-    { "handler": "/auth/login/",        "count": 89  }
-  ]
-}
-```
-
-| Поле | Описание |
-|---|---|
-| `http_total` | Всего HTTP-запросов с запуска процесса |
-| `http_by_status` | Разбивка по классу статус-кода (2xx / 3xx / 4xx / 5xx) |
-| `avg_latency_ms` | Средняя задержка (мс) по всем запросам, `null` если запросов не было |
-| `crud_ops` | CRUD-операции по таблицам: `create`, `update`, `delete` |
-| `habits_active` | Текущее количество активных привычек (Gauge, обновляется каждые 30с) |
-| `users_total` | Текущее количество пользователей (Gauge, обновляется каждые 30с) |
-| `top_endpoints` | Топ-8 эндпоинтов по количеству запросов |
+Текущие значения Prometheus-метрик из registry Python-процесса.
 
 ```bash
 curl -u admin:password http://localhost:3000/api/admin/metrics-summary
