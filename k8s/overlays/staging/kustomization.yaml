@@ -24,10 +24,10 @@ patches:
 images:
 - name: habit-pet/backend
   newName: lnonsensel/habit-pet-backend
-  newTag: 2026.05.20-09cbd60
+  newTag: 2026.05.20-4a57379
 - name: habit-pet/frontend
   newName: lnonsensel/habit-pet-frontend
-  newTag: 2026.05.20-09cbd60
+  newTag: 2026.05.20-4a57379
 
 commonLabels:
   env: staging
