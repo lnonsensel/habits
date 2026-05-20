@@ -1,6 +1,7 @@
 FROM python:3.13-slim
 
-RUN apt-get update && apt-get upgrade -y && apt-get clean && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get upgrade -y && apt-get clean && rm -rf /var/lib/apt/lists/* && \
+    pip install --upgrade "pip>=26.1"
 
 WORKDIR /app
 
