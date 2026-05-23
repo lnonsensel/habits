@@ -1,22 +1,25 @@
 # Security Hardening
 
-Пять уровней защиты: JWT-аутентификация на всех эндпоинтах, безопасное хранение секретов, HTTPS на ingress, глубокоэшелонированный rate limiting и автоматический поиск CVE в зависимостях.
+Шесть уровней защиты: JWT-аутентификация через httpOnly cookie с отзывом токенов, безопасное хранение секретов, HTTPS на ingress, многоуровневый rate limiting с защитой от IP-спуфинга, защищённый admin-эндпоинт и автоматический поиск CVE в зависимостях.
 
 ---
 
-## Что было сделано
+## Что реализовано
 
-- **JWT-аутентификация** — все CRUD-эндпоинты требуют `Authorization: Bearer <token>`, проверка владельца ресурса
+- **JWT в httpOnly cookie** — токен устанавливается сервером как `HttpOnly; Secure; SameSite=Strict`, JS-код не имеет к нему доступа
+- **Отзыв токенов** — `POST /auth/logout/` добавляет `jti` токена в Redis-blacklist; `get_current_user` проверяет blacklist при каждом запросе
 - **Sealed Secrets** — секреты зашифрованы ключом кластера и безопасно хранятся в git
 - **TLS через cert-manager + Let's Encrypt** — автоматическая выдача и обновление сертификатов
-- **Rate limiting (три уровня)** — NGINX ingress + FastAPI middleware + per-endpoint лимиты на `/auth/*`, IP берётся из `X-Real-IP`
+- **Rate limiting (четыре уровня)** — NGINX ingress + FastAPI middleware + per-endpoint лимиты + брутфорс-защита admin-эндпоинтов
+- **Защита от IP-спуфинга** — заголовки `X-Real-IP`/`X-Forwarded-For` доверяются только при запросе от IP из `TRUSTED_PROXY_IPS`
+- **Защита `/metrics`** — Prometheus-endpoint требует тех же admin-credentials что и `/api/admin/*`
 - **Dependency scanner** — Trivy, pip-audit, npm audit в CI и Dependabot для автоматических PR с обновлениями
 
 ---
 
 ## 1. JWT-аутентификация
 
-### Схема
+### Схема входа
 
 ```
 POST /auth/login/
@@ -25,32 +28,50 @@ POST /auth/login/
 AuthService.login_user()
     │  bcrypt verify
     ▼
-create_access_token({"sub": user_id, "email": email})
+create_access_token({"sub": user_id, "email": email, "jti": uuid4()})
     │  HS256 подпись JWT_SECRET_KEY
     ▼
-TokenResponse
-  { "access_token": "eyJ...", "token_type": "bearer", "user": {...} }
+Set-Cookie: access_token=eyJ...; HttpOnly; Secure; SameSite=Strict
++ TokenResponse { "access_token": "eyJ...", "user": {...} }  ← для API-клиентов
 ```
 
-Все последующие запросы:
+### Схема аутентификации запроса
 
 ```
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-    │
+Cookie: access_token=eyJ...          ← браузер отправляет автоматически
+    │   (или Authorization: Bearer ... для API-клиентов)
     ▼
 get_current_user() (app/dependencies/auth.py)
-  1. Декодирует JWT → payload["sub"] = user_id
-  2. db.get(User, user_id)
-  3. Возвращает User или 401
+  1. Извлекает raw_token из cookie или Authorization-заголовка
+  2. Декодирует JWT → payload["sub"] = user_id, payload["jti"]
+  3. redis.exists("jwt:blacklist:<jti>") → 401 если токен отозван
+  4. db.get(User, user_id) → User или 401
 ```
+
+### Схема выхода (отзыв токена)
+
+```
+POST /auth/logout/
+    │
+    ▼
+  decode_access_token(raw_token)
+    │  jti + exp из payload
+    ▼
+  redis.set("jwt:blacklist:<jti>", "1", ex=<оставшийся TTL>)
+    │
+    ▼
+  response.delete_cookie("access_token")
+```
+
+После logout токен немедленно инвалидируется в Redis, даже если `exp` ещё не наступил. Blacklist-записи самоочищаются через TTL — Redis не растёт бесконечно.
 
 ### Файлы
 
 | Файл | Назначение |
 |---|---|
-| `backend/app/services/auth/jwt_service.py` | `create_access_token()`, `decode_access_token()` |
-| `backend/app/dependencies/auth.py` | `get_current_user` — FastAPI зависимость |
-| `backend/app/routers/auth.py` | `/auth/login/` → `TokenResponse` |
+| `backend/app/services/auth/jwt_service.py` | `create_access_token()` (с `jti`), `decode_access_token()` |
+| `backend/app/dependencies/auth.py` | `get_current_user` — cookie + header, blacklist-check |
+| `backend/app/routers/auth.py` | `/auth/login/` (Set-Cookie), `/auth/logout/` (blacklist + clear cookie) |
 | `backend/app/schemas/users.py` | `TokenResponse(access_token, token_type, user)` |
 
 ### Конфигурация
@@ -59,12 +80,19 @@ get_current_user() (app/dependencies/auth.py)
 |---|---|---|
 | `JWT_SECRET_KEY` | — | **Обязательна.** 64-символьная hex-строка. Приложение не запустится без неё |
 | `JWT_EXPIRE_MINUTES` | `1440` | Время жизни токена (24 часа) |
+| `COOKIE_SECURE` | `true` | `false` для локальной разработки по HTTP |
 
 Генерация нового секрета:
 
 ```bash
 python3 -c "import secrets; print(secrets.token_hex(32))"
 ```
+
+!!! warning "COOKIE_SECURE в Docker Compose"
+    Для локальной разработки без TLS добавьте в секцию `environment` бэкенда:
+    ```yaml
+    COOKIE_SECURE: "false"
+    ```
 
 ### Проверка владельца ресурса (IDOR Protection)
 
@@ -83,9 +111,13 @@ if obj.user_id != current_user.id:
 
 `current_user_is_resource=True`: пользователь может читать/изменять/удалять только **свою** запись. `POST /users/` запрещён — регистрация только через `/auth/register/`.
 
-### Admin (HTTP Basic)
+### Admin (HTTP Basic + rate limit)
 
-`/api/admin/*` использует HTTP Basic Auth вместо JWT. Сравнение через `secrets.compare_digest` защищает от timing-атак. Если `ADMIN_USERNAME` или `ADMIN_PASSWORD` не заданы в окружении, все запросы возвращают `503 Service Unavailable` — незащищённой панели управления не существует.
+`/api/admin/*` и `/metrics` используют HTTP Basic Auth через `require_admin` (`app/dependencies/admin_auth.py`).
+
+- Сравнение через `secrets.compare_digest` защищает от timing-атак
+- **Rate limit: 5 попыток / 10 мин на IP** — защита от brute-force
+- Если `ADMIN_USERNAME` или `ADMIN_PASSWORD` не заданы, все запросы возвращают `503` — незащищённой панели не существует
 
 ---
 
@@ -228,7 +260,7 @@ kubectl apply -k k8s/base/cert-manager/
 
 ## 4. Rate Limiting
 
-Три независимых уровня — каждый следующий точнее.
+Четыре независимых уровня — каждый следующий точнее.
 
 ```
 Internet
@@ -240,28 +272,44 @@ NGINX Ingress (уровень 1)
     │
     ▼
 FastAPI GlobalRateLimitMiddleware (уровень 2)
-  200 req/min на IP (X-Real-IP → X-Forwarded-For → TCP IP)
-  Fail-open при недоступности Redis
+  200 req/min на IP   Fail-open при недоступности Redis
     │
     ▼
 RateLimitService в роутере (уровень 3)
   /auth/login/    — 10 req/min на IP
   /auth/register/ — 5 req/10min на IP
+    │
+    ▼
+require_admin в зависимости (уровень 4)
+  /api/admin/* и /metrics — 5 попыток / 10 мин на IP
 ```
 
 ### Определение IP клиента
 
-IP берётся из первого доступного источника:
+**Файл:** `backend/app/core/ip.py`
+
+IP из заголовков `X-Real-IP`/`X-Forwarded-For` используется **только** если прямой TCP-пир входит в список `TRUSTED_PROXY_IPS`. В остальных случаях — всегда реальный TCP-адрес.
 
 ```python
-client_ip = (
-    request.headers.get("X-Real-IP")
-    or request.headers.get("X-Forwarded-For", "").split(",")[0].strip()
-    or request.client.host   # fallback — прямое TCP соединение
-)
+# get_client_ip(request) — единая функция для всего приложения
+peer = request.client.host
+if _TRUSTED_PROXIES and peer in _TRUSTED_PROXIES:
+    return request.headers.get("X-Real-IP") or ...  # доверяем заголовку
+return peer  # иначе только TCP
 ```
 
-Это корректно работает за nginx-прокси, который выставляет `X-Real-IP` в реальный IP клиента.
+Это защищает от spoofing-атак: злоумышленник, обращающийся напрямую на порт бэкенда, не может подставить чужой IP через заголовок.
+
+| Переменная | Default | Описание |
+|---|---|---|
+| `TRUSTED_PROXY_IPS` | `""` | Comma-separated список IP доверенных прокси (nginx). Пример: `172.20.0.5` |
+
+!!! tip "Docker Compose"
+    В Docker Compose nginx имеет динамический IP. Найти его:
+    ```bash
+    docker inspect habits_nginx | grep '"IPAddress"'
+    ```
+    Затем добавить в `.admin.env`: `TRUSTED_PROXY_IPS=172.x.x.x`
 
 ### Уровень 2 — GlobalRateLimitMiddleware
 
@@ -272,7 +320,8 @@ client_ip = (
 | `GLOBAL_RATE_LIMIT` | `200` | Запросов на IP за окно |
 | `GLOBAL_RATE_WINDOW` | `60` | Размер окна в секундах |
 
-Исключены из лимита: `/api/health`, `/metrics`, `/docs`, `/redoc`, `/openapi.json`.
+Исключены из лимита: `/api/health`, `/docs`, `/redoc`, `/openapi.json`.
+`/metrics` **не** исключён — он защищён отдельно через `require_admin`.
 
 **Fail-open**: при недоступности Redis запрос проходит — Redis-outage не блокирует API.
 
@@ -341,19 +390,22 @@ git push
 habit_pet/
 ├── backend/
 │   └── app/
+│       ├── core/
+│       │   └── ip.py                      # get_client_ip() — TRUSTED_PROXY_IPS guard
 │       ├── dependencies/
-│       │   └── auth.py                    # get_current_user — FastAPI зависимость
+│       │   ├── auth.py                    # get_current_user — cookie+header, blacklist
+│       │   └── admin_auth.py              # require_admin — Basic Auth + rate limit
 │       ├── services/
 │       │   └── auth/
 │       │       ├── auth_service.py        # register_user, login_user (bcrypt)
-│       │       └── jwt_service.py         # create/decode JWT (HS256)
+│       │       └── jwt_service.py         # create/decode JWT (HS256 + jti)
 │       ├── middleware/
-│       │   └── rate_limit.py              # GlobalRateLimitMiddleware (X-Real-IP)
+│       │   └── rate_limit.py              # GlobalRateLimitMiddleware (get_client_ip)
 │       ├── crud/
-│       │   └── router_factory.py          # + get_current_user + ownership check
+│       │   └── router_factory.py          # get_current_user + ownership check
 │       └── routers/
-│           ├── auth.py                    # /login/ → TokenResponse
-│           └── sse.py                     # + auth + user_id ownership check
+│           ├── auth.py                    # /login/ (Set-Cookie), /logout/ (blacklist)
+│           └── sse.py                     # auth + user_id ownership check
 ├── k8s/
 │   └── base/
 │       ├── cert-manager/

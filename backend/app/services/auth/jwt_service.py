@@ -1,4 +1,5 @@
 import os
+import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -6,7 +7,7 @@ import jwt
 from jwt.exceptions import InvalidTokenError as _InvalidTokenError
 
 ALGORITHM = "HS256"
-_ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("JWT_EXPIRE_MINUTES", "1440"))  # 24 h
+ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("JWT_EXPIRE_MINUTES", "1440"))  # 24 h
 
 
 def _secret() -> str:
@@ -18,7 +19,8 @@ def _secret() -> str:
 
 def create_access_token(data: dict[str, Any]) -> str:
     payload = data.copy()
-    payload["exp"] = datetime.now(timezone.utc) + timedelta(minutes=_ACCESS_TOKEN_EXPIRE_MINUTES)
+    payload["exp"] = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    payload.setdefault("jti", str(uuid.uuid4()))  # unique ID used for revocation
     return jwt.encode(payload, _secret(), algorithm=ALGORITHM)
 
 

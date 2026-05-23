@@ -6,9 +6,8 @@ class CRUDError(AppError):
     detail = "CRUD operation failed"
 
     def __init__(self, model_name: str, id_: int | str | None = None):
-        id_ = str(id_) or "unknown"
-        self.__class__.detail = f"{model_name}, id = {id_}" + self.__class__.detail
-        super().__init__()
+        id_str = str(id_) if id_ is not None else "unknown"
+        super().__init__(detail=f"{model_name} (id={id_str}): {self.__class__.detail}")
 
 
 class ObjectNotFoundError(CRUDError):

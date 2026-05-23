@@ -1,5 +1,5 @@
 import { createContext, useContext, useState } from 'react'
-import { saveToken, clearToken } from '../api/client'
+import { post } from '../api/client'
 
 export const AuthContext = createContext(null)
 
@@ -9,13 +9,19 @@ export function AuthProvider({ children }) {
   })
 
   const login = (tokenResponse) => {
-    saveToken(tokenResponse.access_token)
+    // The JWT arrives as an httpOnly cookie set by the backend — no localStorage storage.
+    // We only persist the public user profile for UI use.
     localStorage.setItem('habit_pet_user', JSON.stringify(tokenResponse.user))
     setUser(tokenResponse.user)
   }
 
-  const logout = () => {
-    clearToken()
+  const logout = async () => {
+    try {
+      // Ask backend to blacklist the token and clear the httpOnly cookie.
+      await post('/auth/logout/')
+    } catch {
+      // Best-effort: clear client state regardless of network errors.
+    }
     localStorage.removeItem('habit_pet_user')
     setUser(null)
   }

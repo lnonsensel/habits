@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.types import ASGIApp
 
+from app.core.ip import get_client_ip
 from app.services.redis.client import get_redis
 
 logger = logging.getLogger(__name__)
@@ -16,7 +17,7 @@ _GLOBAL_LIMIT = int(os.getenv("GLOBAL_RATE_LIMIT", "200"))
 _GLOBAL_WINDOW = int(os.getenv("GLOBAL_RATE_WINDOW", "60"))
 
 # Paths exempt from global rate limiting (health/metrics endpoints)
-_EXEMPT_PREFIXES = ("/api/health", "/metrics", "/docs", "/redoc", "/openapi.json")
+_EXEMPT_PREFIXES = ("/api/health", "/docs", "/redoc", "/openapi.json")
 
 
 class GlobalRateLimitMiddleware(BaseHTTPMiddleware):
@@ -34,11 +35,7 @@ class GlobalRateLimitMiddleware(BaseHTTPMiddleware):
         if any(request.url.path.startswith(p) for p in _EXEMPT_PREFIXES):
             return await call_next(request)
 
-        client_ip = (
-            request.headers.get("X-Real-IP")
-            or request.headers.get("X-Forwarded-For", "").split(",")[0].strip()
-            or (request.client.host if request.client else "unknown")
-        )
+        client_ip = get_client_ip(request)
         key = f"rate:global:{client_ip}"
 
         try:

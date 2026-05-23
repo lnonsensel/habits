@@ -57,12 +57,26 @@ REDIS_HOST=localhost            # 'cache' внутри Docker Compose
 REDIS_PORT=6379
 ```
 
-### `.admin.env` — Admin Panel
+### `.admin.env` — Admin Panel & JWT
 
 ```dotenv
 ADMIN_USERNAME=admin
 ADMIN_PASSWORD=your_admin_password
+JWT_SECRET_KEY=<64-символьная_hex_строка>
+JWT_EXPIRE_MINUTES=1440
+COOKIE_SECURE=false          # false для локальной разработки по HTTP
+TRUSTED_PROXY_IPS=           # IP nginx-контейнера (см. Security Hardening)
 ```
+
+Сгенерировать `JWT_SECRET_KEY`:
+
+```bash
+python3 -c "import secrets; print(secrets.token_hex(32))"
+```
+
+!!! warning "COOKIE_SECURE"
+    В production (`docker-compose.staging.yml`, K8s) оставьте `COOKIE_SECURE=true` (default).
+    Локально без TLS установите `COOKIE_SECURE=false`, иначе браузер не будет отправлять cookie по HTTP.
 
 !!! tip "Совет"
     Скопируйте примеры выше и замените значения. Никогда не используйте простые пароли в продакшене.

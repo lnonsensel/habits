@@ -1,17 +1,15 @@
-import os
-import secrets
 from datetime import datetime, timezone
 from typing import Any, Literal, Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, status
-from fastapi.security import HTTPBasic, HTTPBasicCredentials
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.core.database import get_session
 from app.crud.notifications import notifications_crud
+from app.dependencies.admin_auth import require_admin
 from app.models.audit_log import AuditLog
 from app.models.enums import LogAction, NotificationChannel, NotificationEvent, NotificationStatus
 from app.models.habit import Habit
@@ -21,23 +19,6 @@ from app.models.user import User
 from app.schemas.notifications import NotificationCreate, NotificationUpdate
 
 admin_router = APIRouter(prefix="/api/admin", tags=["Admin"])
-# auto_error=False — не добавляем WWW-Authenticate: Basic в 401,
-# иначе браузер перехватывает ответ и показывает нативный диалог вместо React-формы
-_security = HTTPBasic(auto_error=False)
-
-
-def require_admin(credentials: Optional[HTTPBasicCredentials] = Depends(_security)) -> None:
-    expected_user = os.getenv("ADMIN_USERNAME", "")
-    expected_pass = os.getenv("ADMIN_PASSWORD", "")
-    if not expected_user or not expected_pass:
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Admin not configured")
-    ok = (
-        credentials is not None
-        and secrets.compare_digest(credentials.username.encode(), expected_user.encode())
-        and secrets.compare_digest(credentials.password.encode(), expected_pass.encode())
-    )
-    if not ok:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
 
 
 # ── Stats ─────────────────────────────────────────────────────────

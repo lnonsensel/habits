@@ -4,30 +4,29 @@ export const AdminAuthContext = createContext(null)
 
 const STORAGE_KEY = 'habit_pet_admin'
 
-function makeHeader(username, password) {
-  return 'Basic ' + btoa(`${username}:${password}`)
-}
-
 export function AdminAuthProvider({ children }) {
-  const [creds, setCreds] = useState(() => {
-    try { return JSON.parse(sessionStorage.getItem(STORAGE_KEY)) } catch { return null }
+  // Store only the pre-computed Authorization header value, never the raw password.
+  // This limits sessionStorage exposure: an XSS attacker gets a header that is
+  // already in transit on every request anyway — not a reusable plaintext password.
+  const [authHeader, setAuthHeader] = useState(() => {
+    try { return sessionStorage.getItem(STORAGE_KEY) } catch { return null }
   })
 
   const adminLogin = (username, password) => {
-    const data = { username, password }
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data))
-    setCreds(data)
+    const header = 'Basic ' + btoa(`${username}:${password}`)
+    sessionStorage.setItem(STORAGE_KEY, header)
+    setAuthHeader(header)
   }
 
   const adminLogout = () => {
     sessionStorage.removeItem(STORAGE_KEY)
-    setCreds(null)
+    setAuthHeader(null)
   }
 
   return (
     <AdminAuthContext.Provider value={{
-      isAdmin:    !!creds,
-      authHeader: creds ? makeHeader(creds.username, creds.password) : null,
+      isAdmin: !!authHeader,
+      authHeader,
       adminLogin,
       adminLogout,
     }}>

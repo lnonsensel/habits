@@ -52,6 +52,7 @@ export class NotificationStream {
 export const publishNotification = (userId, event, payload = {}) =>
   fetch('/notifications/publish', {
     method: 'POST',
+    credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ user_id: userId, event, payload }),
   })

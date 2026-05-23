@@ -1,23 +1,12 @@
-const TOKEN_KEY = 'habit_pet_token'
-
-export function saveToken(token) {
-  localStorage.setItem(TOKEN_KEY, token)
-}
-
-export function clearToken() {
-  localStorage.removeItem(TOKEN_KEY)
-}
-
-function authHeader() {
-  const token = localStorage.getItem(TOKEN_KEY)
-  return token ? { Authorization: `Bearer ${token}` } : {}
-}
+// Auth is now cookie-based (httpOnly Set-Cookie from /auth/login/).
+// The browser sends the cookie automatically on same-origin requests,
+// so no token is stored in localStorage and no Authorization header is built here.
 
 async function request(path, options = {}) {
   const res = await fetch(path, {
+    credentials: 'include',   // send the httpOnly access_token cookie
     headers: {
       'Content-Type': 'application/json',
-      ...authHeader(),
       ...options.headers,
     },
     ...options,
