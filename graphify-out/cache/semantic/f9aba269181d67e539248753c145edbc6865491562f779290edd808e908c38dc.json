@@ -1,0 +1,1 @@
+{"nodes": [{"id": "redis_pvc_redis_pvc", "label": "Redis PersistentVolumeClaim (1Gi)", "file_type": "document", "source_file": "k8s/base/redis/pvc.yaml", "source_location": "line 1-13", "source_url": null, "captured_at": null, "author": null, "contributor": null}], "edges": [], "hyperedges": []}

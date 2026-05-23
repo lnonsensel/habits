@@ -1,0 +1,1 @@
+{"nodes": [{"id": "postgres_pvc_postgres_pvc", "label": "PersistentVolumeClaim: postgres-pvc (5Gi)", "file_type": "document", "source_file": "k8s/base/postgres/pvc.yaml", "source_location": "metadata.name=postgres-pvc", "source_url": null, "captured_at": null, "author": null, "contributor": null}], "edges": [], "hyperedges": []}

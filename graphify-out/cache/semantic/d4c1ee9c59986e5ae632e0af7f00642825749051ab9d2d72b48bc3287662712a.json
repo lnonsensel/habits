@@ -1,0 +1,1 @@
+{"nodes": [{"id": "routers_crud_users_crud", "label": "Router: users_crud (users_crud_router)", "file_type": "code", "source_file": "backend/app/routers/crud/users_crud.py", "source_location": "line 5", "source_url": null, "captured_at": null, "author": null, "contributor": null}], "edges": [], "hyperedges": []}

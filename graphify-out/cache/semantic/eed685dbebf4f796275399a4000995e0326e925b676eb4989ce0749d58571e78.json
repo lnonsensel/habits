@@ -1,0 +1,1 @@
+{"nodes": [{"id": "frontend_deployment_frontend", "label": "Deployment: frontend", "file_type": "document", "source_file": "k8s/base/frontend/deployment.yaml", "source_location": "metadata.name=frontend", "source_url": null, "captured_at": null, "author": null, "contributor": null}], "edges": [], "hyperedges": []}

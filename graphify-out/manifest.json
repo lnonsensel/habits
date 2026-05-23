@@ -1,0 +1,1377 @@
+{
+  "/home/ltt/Projects/habit_pet/backend/main.py": {
+    "mtime": 1776969615.331121,
+    "ast_hash": "a70114e593522f9bcfce59b6d883e90a",
+    "semantic_hash": "a70114e593522f9bcfce59b6d883e90a"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/core/config.py": {
+    "mtime": 1776971427.1592155,
+    "ast_hash": "5e658673635ba2559b1ee1d96ec27c51",
+    "semantic_hash": "5e658673635ba2559b1ee1d96ec27c51"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/core/logger.py": {
+    "mtime": 1778775568.5038452,
+    "ast_hash": "1621f870a13098edbde335fd93efe44b",
+    "semantic_hash": "1621f870a13098edbde335fd93efe44b"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/core/database.py": {
+    "mtime": 1779105371.5147696,
+    "ast_hash": "e532b43ab1c2fe617c550526376ac9cd",
+    "semantic_hash": "e532b43ab1c2fe617c550526376ac9cd"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/core/metrics.py": {
+    "mtime": 1779133625.0667377,
+    "ast_hash": "2a5cf7d9ea14d06b88141bf82ace2a14",
+    "semantic_hash": "2a5cf7d9ea14d06b88141bf82ace2a14"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/core/tracing.py": {
+    "mtime": 1779133629.6518145,
+    "ast_hash": "b570c59204d9c25325d9eb0b24bd5840",
+    "semantic_hash": "b570c59204d9c25325d9eb0b24bd5840"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/core/fastapi.py": {
+    "mtime": 1779318550.6042633,
+    "ast_hash": "4e06156a04fad8d033554372ad1a624d",
+    "semantic_hash": "4e06156a04fad8d033554372ad1a624d"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/core/exceptions/exception_handlers.py": {
+    "mtime": 1776971976.311728,
+    "ast_hash": "392b71b54a395aab769b2612b2e28b45",
+    "semantic_hash": "392b71b54a395aab769b2612b2e28b45"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/core/exceptions/base_exception.py": {
+    "mtime": 1778679447.399924,
+    "ast_hash": "d1f5d70952399c6e22cf288643e3d6eb",
+    "semantic_hash": "d1f5d70952399c6e22cf288643e3d6eb"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/core/exceptions/crud_exceptions.py": {
+    "mtime": 1778681527.4147182,
+    "ast_hash": "c8594cea6564ff2c0b15fe4a3ded2f3a",
+    "semantic_hash": "c8594cea6564ff2c0b15fe4a3ded2f3a"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/core/exceptions/service_exceptions.py": {
+    "mtime": 1778771444.7556338,
+    "ast_hash": "068e58a9e7e123f4772f869e9585e610",
+    "semantic_hash": "068e58a9e7e123f4772f869e9585e610"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/core/exceptions/redis_exceptions.py": {
+    "mtime": 1779039549.5424619,
+    "ast_hash": "27c7c9ada0ddac0e96f6a4201327fbfa",
+    "semantic_hash": "27c7c9ada0ddac0e96f6a4201327fbfa"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/core/exceptions/__init__.py": {
+    "mtime": 1779039553.1303818,
+    "ast_hash": "beb4b4f5557df8e19cadbd1100becbaf",
+    "semantic_hash": "beb4b4f5557df8e19cadbd1100becbaf"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/models/enums.py": {
+    "mtime": 1776516034.860899,
+    "ast_hash": "3e6b24131d70c351af3056a1b0948779",
+    "semantic_hash": "3e6b24131d70c351af3056a1b0948779"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/models/user.py": {
+    "mtime": 1776971285.4205213,
+    "ast_hash": "2e0e65f27f874fa9502a3d981c0e4653",
+    "semantic_hash": "2e0e65f27f874fa9502a3d981c0e4653"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/models/goal.py": {
+    "mtime": 1776975775.9581149,
+    "ast_hash": "45bb011fe331f2f8b65e028ec2f76e14",
+    "semantic_hash": "45bb011fe331f2f8b65e028ec2f76e14"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/models/habit.py": {
+    "mtime": 1778761322.2963805,
+    "ast_hash": "25feb00a26ed39acaff47b1cef47ebea",
+    "semantic_hash": "25feb00a26ed39acaff47b1cef47ebea"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/models/goal_record.py": {
+    "mtime": 1778769275.9512227,
+    "ast_hash": "4ff39422546797b3fa5e3da390852240",
+    "semantic_hash": "4ff39422546797b3fa5e3da390852240"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/models/habit_record.py": {
+    "mtime": 1778775483.4232361,
+    "ast_hash": "c55ac20d09d64fe7b6c09c08e7142da1",
+    "semantic_hash": "c55ac20d09d64fe7b6c09c08e7142da1"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/models/audit_log.py": {
+    "mtime": 1779114955.2367423,
+    "ast_hash": "787b18f746d2e3b5f6552594c4887625",
+    "semantic_hash": "787b18f746d2e3b5f6552594c4887625"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/models/api_key.py": {
+    "mtime": 1779318550.6042633,
+    "ast_hash": "c1392203edcdeea13a283f3e0cf5942e",
+    "semantic_hash": "c1392203edcdeea13a283f3e0cf5942e"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/models/notification.py": {
+    "mtime": 1779318550.6042633,
+    "ast_hash": "3b9585c3e7c82c1d20d4b0109c04249b",
+    "semantic_hash": "3b9585c3e7c82c1d20d4b0109c04249b"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/models/session.py": {
+    "mtime": 1779318550.6042633,
+    "ast_hash": "eb116eaeba68ff765e4a5047ec732244",
+    "semantic_hash": "eb116eaeba68ff765e4a5047ec732244"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/schemas/goal_records.py": {
+    "mtime": 1778769271.778141,
+    "ast_hash": "9c04ac2e1ef4c5eeeb7569feacebfbb2",
+    "semantic_hash": "9c04ac2e1ef4c5eeeb7569feacebfbb2"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/schemas/api_keys.py": {
+    "mtime": 1779318550.6042633,
+    "ast_hash": "f8d270ae2edb92a730cd455e2cbe973b",
+    "semantic_hash": "f8d270ae2edb92a730cd455e2cbe973b"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/schemas/goals.py": {
+    "mtime": 1779318550.6042633,
+    "ast_hash": "d84a2a91e078bc2fab570ad1f94c7080",
+    "semantic_hash": "d84a2a91e078bc2fab570ad1f94c7080"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/schemas/habit_records.py": {
+    "mtime": 1779318550.6042633,
+    "ast_hash": "7cb514128006f7c3aeea307c1c60519f",
+    "semantic_hash": "7cb514128006f7c3aeea307c1c60519f"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/schemas/habits.py": {
+    "mtime": 1779318550.6042633,
+    "ast_hash": "13becf656569d13c84618cb96bd9c543",
+    "semantic_hash": "13becf656569d13c84618cb96bd9c543"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/schemas/notifications.py": {
+    "mtime": 1779318550.6042633,
+    "ast_hash": "cdd6a62589388a5ded25edaec2830aee",
+    "semantic_hash": "cdd6a62589388a5ded25edaec2830aee"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/schemas/users.py": {
+    "mtime": 1779318550.6052635,
+    "ast_hash": "7156fb852b7f60c8743f65df90cb6849",
+    "semantic_hash": "7156fb852b7f60c8743f65df90cb6849"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/crud/routers.py": {
+    "mtime": 1776971245.9923773,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/crud/__init__.py": {
+    "mtime": 1776971261.4409075,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/crud/goal_records.py": {
+    "mtime": 1776988056.1428008,
+    "ast_hash": "2837ccdc05700875ee6131aa81e3e935",
+    "semantic_hash": "2837ccdc05700875ee6131aa81e3e935"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/crud/goals.py": {
+    "mtime": 1776988113.0249352,
+    "ast_hash": "aefeaa2261aaaf3652427d1bcd0ada3a",
+    "semantic_hash": "aefeaa2261aaaf3652427d1bcd0ada3a"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/crud/users.py": {
+    "mtime": 1778769557.0747218,
+    "ast_hash": "0807652a7c80fa1f638494eaaaf817a2",
+    "semantic_hash": "0807652a7c80fa1f638494eaaaf817a2"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/crud/api_keys.py": {
+    "mtime": 1778770293.3490233,
+    "ast_hash": "139f602c1812a9b67b9d5c92f006a611",
+    "semantic_hash": "139f602c1812a9b67b9d5c92f006a611"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/crud/notifications.py": {
+    "mtime": 1779110663.8171647,
+    "ast_hash": "5af167b854efdc7d4135965d88bfcace",
+    "semantic_hash": "5af167b854efdc7d4135965d88bfcace"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/crud/habits.py": {
+    "mtime": 1779114776.098522,
+    "ast_hash": "078c0c9bf5e376b77839b101bb68b547",
+    "semantic_hash": "078c0c9bf5e376b77839b101bb68b547"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/crud/habit_records.py": {
+    "mtime": 1779114781.6596897,
+    "ast_hash": "d2e87a7101ec24f130a1fa859e49587a",
+    "semantic_hash": "d2e87a7101ec24f130a1fa859e49587a"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/crud/audit_logs.py": {
+    "mtime": 1779114897.1530876,
+    "ast_hash": "5b42f598c06a214a5ad9837dfb33cee1",
+    "semantic_hash": "5b42f598c06a214a5ad9837dfb33cee1"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/crud/base.py": {
+    "mtime": 1779133655.3772476,
+    "ast_hash": "a150e2a203f759fd8222766f62554a14",
+    "semantic_hash": "a150e2a203f759fd8222766f62554a14"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/crud/router_factory.py": {
+    "mtime": 1779318550.6042633,
+    "ast_hash": "e0f5a06bdf28da87564208e237f26638",
+    "semantic_hash": "e0f5a06bdf28da87564208e237f26638"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/routers/__init__.py": {
+    "mtime": 1779111892.688727,
+    "ast_hash": "bf5f0f9495f7ef3d20f9de909e781b9e",
+    "semantic_hash": "bf5f0f9495f7ef3d20f9de909e781b9e"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/routers/admin.py": {
+    "mtime": 1779318550.6042633,
+    "ast_hash": "50e59372a5afe53b02596b9e1c963182",
+    "semantic_hash": "50e59372a5afe53b02596b9e1c963182"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/routers/auth.py": {
+    "mtime": 1779318550.6042633,
+    "ast_hash": "57a874362c5d1870cc03289c6681e947",
+    "semantic_hash": "57a874362c5d1870cc03289c6681e947"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/routers/sse.py": {
+    "mtime": 1779318550.6042633,
+    "ast_hash": "bf21d12b81548de8894d0ab9732decdd",
+    "semantic_hash": "bf21d12b81548de8894d0ab9732decdd"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/routers/system.py": {
+    "mtime": 1779318550.6042633,
+    "ast_hash": "41c38b8ce870ae8c7b1ba5a9d7906b92",
+    "semantic_hash": "41c38b8ce870ae8c7b1ba5a9d7906b92"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/routers/crud/notifications_crud.py": {
+    "mtime": 1776987488.129558,
+    "ast_hash": "34404844af288fba11aa37f3b952e306",
+    "semantic_hash": "34404844af288fba11aa37f3b952e306"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/routers/crud/habits_crud.py": {
+    "mtime": 1776987551.7254367,
+    "ast_hash": "0d7c129f7729d03bb6efc89d97abb445",
+    "semantic_hash": "0d7c129f7729d03bb6efc89d97abb445"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/routers/crud/habit_records_crud.py": {
+    "mtime": 1776988320.0977237,
+    "ast_hash": "54442101ebc516ccdfb6a3c18674b8da",
+    "semantic_hash": "54442101ebc516ccdfb6a3c18674b8da"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/routers/crud/api_keys_crud.py": {
+    "mtime": 1776988423.7956257,
+    "ast_hash": "1cabe8a22860cf0c918c3523ececa6d9",
+    "semantic_hash": "1cabe8a22860cf0c918c3523ececa6d9"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/routers/crud/goal_records_crud.py": {
+    "mtime": 1776988566.0777624,
+    "ast_hash": "2711c7332730236b125597124cea7bdb",
+    "semantic_hash": "2711c7332730236b125597124cea7bdb"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/routers/crud/goals_crud.py": {
+    "mtime": 1776988596.9904034,
+    "ast_hash": "3ae62562a813803b04f98130bd27ce7a",
+    "semantic_hash": "3ae62562a813803b04f98130bd27ce7a"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/routers/crud/__init__.py": {
+    "mtime": 1776988718.9759095,
+    "ast_hash": "209899966b140e0696561c1213e0de55",
+    "semantic_hash": "209899966b140e0696561c1213e0de55"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/routers/crud/users_crud.py": {
+    "mtime": 1779318550.6042633,
+    "ast_hash": "3f379cf1503fe8da0566d2262850b89e",
+    "semantic_hash": "3f379cf1503fe8da0566d2262850b89e"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/services/auth/auth_service.py": {
+    "mtime": 1778771458.8099086,
+    "ast_hash": "a21bb7cbc9e28e7555f714df5512f9e8",
+    "semantic_hash": "a21bb7cbc9e28e7555f714df5512f9e8"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/services/auth/jwt_service.py": {
+    "mtime": 1779318550.6052635,
+    "ast_hash": "7be2e46483f1fa1b319ed47e2bb82ac8",
+    "semantic_hash": "7be2e46483f1fa1b319ed47e2bb82ac8"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/services/redis/sessions.py": {
+    "mtime": 1779037814.0437152,
+    "ast_hash": "c4df61911bf29b9a3091f8050d17a32f",
+    "semantic_hash": "c4df61911bf29b9a3091f8050d17a32f"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/services/redis/pubsub.py": {
+    "mtime": 1779037835.3921309,
+    "ast_hash": "f7c13bbeb7d22a03cb9a5a00836365d4",
+    "semantic_hash": "f7c13bbeb7d22a03cb9a5a00836365d4"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/services/redis/client.py": {
+    "mtime": 1779038218.2085845,
+    "ast_hash": "8dd010b970b6e7b95ce6e1c9adcfa876",
+    "semantic_hash": "8dd010b970b6e7b95ce6e1c9adcfa876"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/services/redis/rate_limit.py": {
+    "mtime": 1779039034.834516,
+    "ast_hash": "d4f8388bdc804ee4c2d5bdb4fa2e8a1a",
+    "semantic_hash": "d4f8388bdc804ee4c2d5bdb4fa2e8a1a"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/services/redis/cache.py": {
+    "mtime": 1779318550.6052635,
+    "ast_hash": "c706a9961602604f87d93e5dfa2574e2",
+    "semantic_hash": "c706a9961602604f87d93e5dfa2574e2"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/services/redis/locks.py": {
+    "mtime": 1779318550.6052635,
+    "ast_hash": "d4f0c74692633d91caa6a2b1270ff483",
+    "semantic_hash": "d4f0c74692633d91caa6a2b1270ff483"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/tasks/__init__.py": {
+    "mtime": 1779110600.6605568,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/tasks/celery_app.py": {
+    "mtime": 1779133673.18455,
+    "ast_hash": "29bc7f093f18471469a66ca78f497092",
+    "semantic_hash": "29bc7f093f18471469a66ca78f497092"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/tasks/notifications.py": {
+    "mtime": 1779318550.6052635,
+    "ast_hash": "01ff5913e8633c77419893e56a248975",
+    "semantic_hash": "01ff5913e8633c77419893e56a248975"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/tasks/periodic.py": {
+    "mtime": 1779318550.6052635,
+    "ast_hash": "34e8389dd0cc9825d1634a230b0d0f7f",
+    "semantic_hash": "34e8389dd0cc9825d1634a230b0d0f7f"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/middleware/__init__.py": {
+    "mtime": 1779221960.6206737,
+    "ast_hash": "00524a62b95498bddde3f13d2b7f8d25",
+    "semantic_hash": "00524a62b95498bddde3f13d2b7f8d25"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/middleware/rate_limit.py": {
+    "mtime": 1779318550.6042633,
+    "ast_hash": "d050fd5d181c8ff6af30de6789140d17",
+    "semantic_hash": "d050fd5d181c8ff6af30de6789140d17"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/dependencies/__init__.py": {
+    "mtime": 1779318550.6042633,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "/home/ltt/Projects/habit_pet/backend/app/dependencies/auth.py": {
+    "mtime": 1779318550.6042633,
+    "ast_hash": "ceaf2e0999f973c212d417106039275f",
+    "semantic_hash": "ceaf2e0999f973c212d417106039275f"
+  },
+  "/home/ltt/Projects/habit_pet/backend/tests/__init__.py": {
+    "mtime": 1776518084.38064,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "/home/ltt/Projects/habit_pet/backend/tests/conftest.py": {
+    "mtime": 1779318550.6052635,
+    "ast_hash": "6fc493eb898ba2ba66f55c802dee0f32",
+    "semantic_hash": "6fc493eb898ba2ba66f55c802dee0f32"
+  },
+  "/home/ltt/Projects/habit_pet/backend/tests/integration/test_api_keys_crud.py": {
+    "mtime": 1779318550.6052635,
+    "ast_hash": "6f6ac71a7c9301cdc7403382baf9dbcb",
+    "semantic_hash": "6f6ac71a7c9301cdc7403382baf9dbcb"
+  },
+  "/home/ltt/Projects/habit_pet/backend/tests/integration/test_auth.py": {
+    "mtime": 1779318550.6052635,
+    "ast_hash": "ad5cf71fc43fbc1b2666977cb6ce35a2",
+    "semantic_hash": "ad5cf71fc43fbc1b2666977cb6ce35a2"
+  },
+  "/home/ltt/Projects/habit_pet/backend/tests/integration/test_goal_records_crud.py": {
+    "mtime": 1779318550.6052635,
+    "ast_hash": "423ead79736500f938e9d8991d5a5a32",
+    "semantic_hash": "423ead79736500f938e9d8991d5a5a32"
+  },
+  "/home/ltt/Projects/habit_pet/backend/tests/integration/test_goals_crud.py": {
+    "mtime": 1779318550.6052635,
+    "ast_hash": "7944f59ffaf94bf73f3dc9ce30d337b5",
+    "semantic_hash": "7944f59ffaf94bf73f3dc9ce30d337b5"
+  },
+  "/home/ltt/Projects/habit_pet/backend/tests/integration/test_habit_records_crud.py": {
+    "mtime": 1779318550.6052635,
+    "ast_hash": "e6e318252429fba103f2cf714bde1769",
+    "semantic_hash": "e6e318252429fba103f2cf714bde1769"
+  },
+  "/home/ltt/Projects/habit_pet/backend/tests/integration/test_habits_crud.py": {
+    "mtime": 1779318550.6052635,
+    "ast_hash": "8dd137d6abdf1bd1af72896316c6a1d6",
+    "semantic_hash": "8dd137d6abdf1bd1af72896316c6a1d6"
+  },
+  "/home/ltt/Projects/habit_pet/backend/tests/integration/test_notifications_crud.py": {
+    "mtime": 1779318550.6052635,
+    "ast_hash": "2947f2f45727aa96aa518a7d8af629a5",
+    "semantic_hash": "2947f2f45727aa96aa518a7d8af629a5"
+  },
+  "/home/ltt/Projects/habit_pet/backend/tests/integration/test_sse.py": {
+    "mtime": 1779318550.6052635,
+    "ast_hash": "230415bb5e8ec76a8cbd2984610c5f6a",
+    "semantic_hash": "230415bb5e8ec76a8cbd2984610c5f6a"
+  },
+  "/home/ltt/Projects/habit_pet/backend/tests/integration/test_users_crud.py": {
+    "mtime": 1779318550.6052635,
+    "ast_hash": "f2d5fc9f8899d6801ccddd2bc0fc9b05",
+    "semantic_hash": "f2d5fc9f8899d6801ccddd2bc0fc9b05"
+  },
+  "/home/ltt/Projects/habit_pet/backend/tests/fixtures/database.py": {
+    "mtime": 1776960984.5405643,
+    "ast_hash": "686570be8444091ac1bdf8f15d6af483",
+    "semantic_hash": "686570be8444091ac1bdf8f15d6af483"
+  },
+  "/home/ltt/Projects/habit_pet/backend/tests/fixtures/redis.py": {
+    "mtime": 1779107072.2035353,
+    "ast_hash": "853114b49c37d24341fbe0055c5af598",
+    "semantic_hash": "853114b49c37d24341fbe0055c5af598"
+  },
+  "/home/ltt/Projects/habit_pet/backend/tests/fixtures/__init__.py": {
+    "mtime": 1779318550.6052635,
+    "ast_hash": "c27a938014c506dbe3e318c1d0008bb6",
+    "semantic_hash": "c27a938014c506dbe3e318c1d0008bb6"
+  },
+  "/home/ltt/Projects/habit_pet/backend/tests/fixtures/auth.py": {
+    "mtime": 1779318550.6052635,
+    "ast_hash": "66ce4841ebdb012332cd03c8db8be1e3",
+    "semantic_hash": "66ce4841ebdb012332cd03c8db8be1e3"
+  },
+  "/home/ltt/Projects/habit_pet/backend/tests/fixtures/client.py": {
+    "mtime": 1779318550.6052635,
+    "ast_hash": "9135e92bf3cd48e029023ae9045ac0f0",
+    "semantic_hash": "9135e92bf3cd48e029023ae9045ac0f0"
+  },
+  "/home/ltt/Projects/habit_pet/backend/tests/redis/__init__.py": {
+    "mtime": 1779107088.0395784,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "/home/ltt/Projects/habit_pet/backend/tests/redis/test_connection.py": {
+    "mtime": 1779107141.5715985,
+    "ast_hash": "0b897f0105dce33d0443f28bf01f2a39",
+    "semantic_hash": "0b897f0105dce33d0443f28bf01f2a39"
+  },
+  "/home/ltt/Projects/habit_pet/backend/tests/redis/test_cache.py": {
+    "mtime": 1779107153.47577,
+    "ast_hash": "669d178891c5e3eb342841383cec33f6",
+    "semantic_hash": "669d178891c5e3eb342841383cec33f6"
+  },
+  "/home/ltt/Projects/habit_pet/backend/tests/redis/test_sessions.py": {
+    "mtime": 1779107162.2225957,
+    "ast_hash": "371826e722c78afec4f36f5d0dc5f487",
+    "semantic_hash": "371826e722c78afec4f36f5d0dc5f487"
+  },
+  "/home/ltt/Projects/habit_pet/backend/tests/redis/test_rate_limit.py": {
+    "mtime": 1779107179.9241803,
+    "ast_hash": "74e18d8189fd6120bcbbe82bfd444a87",
+    "semantic_hash": "74e18d8189fd6120bcbbe82bfd444a87"
+  },
+  "/home/ltt/Projects/habit_pet/backend/tests/redis/test_locks.py": {
+    "mtime": 1779318550.6052635,
+    "ast_hash": "f2864c3f9c3191fb34035e431a5d701e",
+    "semantic_hash": "f2864c3f9c3191fb34035e431a5d701e"
+  },
+  "/home/ltt/Projects/habit_pet/backend/tests/tasks/__init__.py": {
+    "mtime": 1779110880.8428938,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "/home/ltt/Projects/habit_pet/backend/tests/tasks/test_send_notification.py": {
+    "mtime": 1779110913.2399144,
+    "ast_hash": "cf4f1e0a54b977d6d9d901959ad90fd3",
+    "semantic_hash": "cf4f1e0a54b977d6d9d901959ad90fd3"
+  },
+  "/home/ltt/Projects/habit_pet/backend/tests/tasks/test_periodic.py": {
+    "mtime": 1779110985.826099,
+    "ast_hash": "5a30f143614327845069dbeb7e27881d",
+    "semantic_hash": "5a30f143614327845069dbeb7e27881d"
+  },
+  "/home/ltt/Projects/habit_pet/backend/tests/tasks/conftest.py": {
+    "mtime": 1779318550.6052635,
+    "ast_hash": "8b965ba0ca441134a4879dafed021468",
+    "semantic_hash": "8b965ba0ca441134a4879dafed021468"
+  },
+  "/home/ltt/Projects/habit_pet/backend/alembic/env.py": {
+    "mtime": 1778771829.5892856,
+    "ast_hash": "4773a8b20b5db0410c0a0519339c1884",
+    "semantic_hash": "4773a8b20b5db0410c0a0519339c1884"
+  },
+  "/home/ltt/Projects/habit_pet/backend/alembic/versions/632ab30163c5_initial_commit.py": {
+    "mtime": 1769080405.2231903,
+    "ast_hash": "7e5bcad53271d2cb1c3eb55fe7ddb5fe",
+    "semantic_hash": "7e5bcad53271d2cb1c3eb55fe7ddb5fe"
+  },
+  "/home/ltt/Projects/habit_pet/backend/alembic/versions/cfc17320ce2d_fix_time_to_datetime_fields.py": {
+    "mtime": 1779318550.6042633,
+    "ast_hash": "ea693e137f50e6bd1ae719562d163183",
+    "semantic_hash": "ea693e137f50e6bd1ae719562d163183"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/coverage_html_cb_dd2e7eb5.js": {
+    "mtime": 1778770107.6417131,
+    "ast_hash": "47d6ea8f87058d0cea6b52102adf1b13",
+    "semantic_hash": "47d6ea8f87058d0cea6b52102adf1b13"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/status.json": {
+    "mtime": 1778770107.7334907,
+    "ast_hash": "b1fb7acf65fc5925b0bdf13ecee14d8d",
+    "semantic_hash": "b1fb7acf65fc5925b0bdf13ecee14d8d"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/eslint.config.js": {
+    "mtime": 1768904114.535184,
+    "ast_hash": "49c8473bcfcec3aef596a5fb04a6df06",
+    "semantic_hash": "49c8473bcfcec3aef596a5fb04a6df06"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/package.json": {
+    "mtime": 1779109639.5103796,
+    "ast_hash": "b788bb0a27d29be2b2bac9f1482895cd",
+    "semantic_hash": "b788bb0a27d29be2b2bac9f1482895cd"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/tailwind.config.js": {
+    "mtime": 1778772710.3234744,
+    "ast_hash": "e6e9638450dc80e9c5f2f1d4a61121aa",
+    "semantic_hash": "e6e9638450dc80e9c5f2f1d4a61121aa"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/vite.config.js": {
+    "mtime": 1779113807.158821,
+    "ast_hash": "fdcd5c893e725200ef9d2f7b970d7c59",
+    "semantic_hash": "fdcd5c893e725200ef9d2f7b970d7c59"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/main.jsx": {
+    "mtime": 1768904114.5515876,
+    "ast_hash": "e13723e2574429d9a6d849727e3ff695",
+    "semantic_hash": "e13723e2574429d9a6d849727e3ff695"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/App.jsx": {
+    "mtime": 1779112087.3490763,
+    "ast_hash": "c4bbc27ba952153b6203a88e8cc0e8a3",
+    "semantic_hash": "c4bbc27ba952153b6203a88e8cc0e8a3"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/router.jsx": {
+    "mtime": 1779130969.6208675,
+    "ast_hash": "206d81e9478a4408b5cdf7a18ab7ca1b",
+    "semantic_hash": "206d81e9478a4408b5cdf7a18ab7ca1b"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/api/auth.js": {
+    "mtime": 1778771154.3889563,
+    "ast_hash": "0c2c3f9bd9a564ec08a1583446a7f3b6",
+    "semantic_hash": "0c2c3f9bd9a564ec08a1583446a7f3b6"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/api/notifications.js": {
+    "mtime": 1779109758.061901,
+    "ast_hash": "1bfb1fe76aa6aeb5a101198fc9c4002b",
+    "semantic_hash": "1bfb1fe76aa6aeb5a101198fc9c4002b"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/api/habits.js": {
+    "mtime": 1779131293.5513885,
+    "ast_hash": "49be05a189923e8c6df07aedc999d75c",
+    "semantic_hash": "49be05a189923e8c6df07aedc999d75c"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/api/admin.js": {
+    "mtime": 1779138790.4249578,
+    "ast_hash": "aeacb8d25685e9c3098273295716e7c8",
+    "semantic_hash": "aeacb8d25685e9c3098273295716e7c8"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/api/client.js": {
+    "mtime": 1779318550.6052635,
+    "ast_hash": "b1b48f4f2be6682b1eee92f13859f7ba",
+    "semantic_hash": "b1b48f4f2be6682b1eee92f13859f7ba"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/context/NotificationContext.jsx": {
+    "mtime": 1779109718.2178426,
+    "ast_hash": "984972bcbcb7eff78f31a4d669a3e8ee",
+    "semantic_hash": "984972bcbcb7eff78f31a4d669a3e8ee"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/context/AdminAuthContext.jsx": {
+    "mtime": 1779111922.8873029,
+    "ast_hash": "baaad7b3c97d40481575d1d5d5114e36",
+    "semantic_hash": "baaad7b3c97d40481575d1d5d5114e36"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/context/AuthContext.jsx": {
+    "mtime": 1779318550.6052635,
+    "ast_hash": "3e1b7afee52d9bea3f0c7ac14d0e7c6b",
+    "semantic_hash": "3e1b7afee52d9bea3f0c7ac14d0e7c6b"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/components/PrivateRoute.jsx": {
+    "mtime": 1778771180.198461,
+    "ast_hash": "293fb9e136e9765c651ad10b8b93fa45",
+    "semantic_hash": "293fb9e136e9765c651ad10b8b93fa45"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/components/Button.jsx": {
+    "mtime": 1778772733.284278,
+    "ast_hash": "db04c4baaad48f2364061fff669d331c",
+    "semantic_hash": "db04c4baaad48f2364061fff669d331c"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/components/Input.jsx": {
+    "mtime": 1778772742.1510005,
+    "ast_hash": "9daca735a885141a2ea54c8875994351",
+    "semantic_hash": "9daca735a885141a2ea54c8875994351"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/components/ConfirmModal.jsx": {
+    "mtime": 1778778376.120354,
+    "ast_hash": "74e77b75a26383279989d7ff33e246d8",
+    "semantic_hash": "74e77b75a26383279989d7ff33e246d8"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/components/NotificationBell.jsx": {
+    "mtime": 1779109426.5763183,
+    "ast_hash": "3576ced077439b71d7604bfacf91f5cf",
+    "semantic_hash": "3576ced077439b71d7604bfacf91f5cf"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/components/NotificationToast.jsx": {
+    "mtime": 1779109438.2003431,
+    "ast_hash": "44d78aef89c90fe2bb2a99de3595020f",
+    "semantic_hash": "44d78aef89c90fe2bb2a99de3595020f"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/components/Layout.jsx": {
+    "mtime": 1779109461.8883924,
+    "ast_hash": "946fb3ddc06d345bd197d71ffef0f167",
+    "semantic_hash": "946fb3ddc06d345bd197d71ffef0f167"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/components/AdminRoute.jsx": {
+    "mtime": 1779111933.7665093,
+    "ast_hash": "6db5f549a69677b3caa3f87a1d0e780c",
+    "semantic_hash": "6db5f549a69677b3caa3f87a1d0e780c"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/components/AdminLayout.jsx": {
+    "mtime": 1779111951.4398441,
+    "ast_hash": "40923ef259153798ff41719f349f77e4",
+    "semantic_hash": "40923ef259153798ff41719f349f77e4"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/components/HabitCard.jsx": {
+    "mtime": 1779131620.597675,
+    "ast_hash": "ed2d27aea5949f66e7b0f0162887d403",
+    "semantic_hash": "ed2d27aea5949f66e7b0f0162887d403"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/pages/CreateHabitPage.jsx": {
+    "mtime": 1778774431.7408786,
+    "ast_hash": "4ae65e399ff586440e4b0d437ddd26a8",
+    "semantic_hash": "4ae65e399ff586440e4b0d437ddd26a8"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/pages/AdminLoginPage.jsx": {
+    "mtime": 1779111967.1541407,
+    "ast_hash": "9a538c14335c2e52edf71fe96b53c38e",
+    "semantic_hash": "9a538c14335c2e52edf71fe96b53c38e"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/pages/NotFoundPage.jsx": {
+    "mtime": 1779128790.4204235,
+    "ast_hash": "98d152889429489c6878e1863537d789",
+    "semantic_hash": "98d152889429489c6878e1863537d789"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/pages/ForbiddenPage.jsx": {
+    "mtime": 1779129428.338697,
+    "ast_hash": "4c0846766ad78dfc992b3440d5ce0882",
+    "semantic_hash": "4c0846766ad78dfc992b3440d5ce0882"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/pages/ServerErrorPage.jsx": {
+    "mtime": 1779130949.570506,
+    "ast_hash": "7ecef629b8354d818f8e232bbfd1cdf5",
+    "semantic_hash": "7ecef629b8354d818f8e232bbfd1cdf5"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/pages/HabitDetailPage.jsx": {
+    "mtime": 1779131327.9529872,
+    "ast_hash": "d6c35d612f723898de54fd4dc2f9e30a",
+    "semantic_hash": "d6c35d612f723898de54fd4dc2f9e30a"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/pages/HabitsPage.jsx": {
+    "mtime": 1779131586.3844543,
+    "ast_hash": "05be64985112d2db3d090d8eb37789ca",
+    "semantic_hash": "05be64985112d2db3d090d8eb37789ca"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/pages/LoginPage.jsx": {
+    "mtime": 1779318550.6052635,
+    "ast_hash": "3b01356138ca8c836047dcce4b0fb99e",
+    "semantic_hash": "3b01356138ca8c836047dcce4b0fb99e"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/pages/RegisterPage.jsx": {
+    "mtime": 1779318550.6062634,
+    "ast_hash": "41d9af651a663875b240ccda6753dea7",
+    "semantic_hash": "41d9af651a663875b240ccda6753dea7"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/pages/admin/AdminUsersPage.jsx": {
+    "mtime": 1779112008.8549237,
+    "ast_hash": "64be59eab497f1141d069f03c1fd26b1",
+    "semantic_hash": "64be59eab497f1141d069f03c1fd26b1"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/pages/admin/AdminHabitsPage.jsx": {
+    "mtime": 1779112050.77202,
+    "ast_hash": "e1edfbcde18555b54aa9a4774e713248",
+    "semantic_hash": "e1edfbcde18555b54aa9a4774e713248"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/pages/admin/AdminLogsPage.jsx": {
+    "mtime": 1779112069.7435713,
+    "ast_hash": "08deecd5bddfe7a0d18ee01239697ea0",
+    "semantic_hash": "08deecd5bddfe7a0d18ee01239697ea0"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/pages/admin/AdminNotifsPage.jsx": {
+    "mtime": 1779116065.6089554,
+    "ast_hash": "2245902e8439a61394c2d85b73e7c9cf",
+    "semantic_hash": "2245902e8439a61394c2d85b73e7c9cf"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/pages/admin/AdminDashboard.jsx": {
+    "mtime": 1779138839.1817515,
+    "ast_hash": "c5f6837b963d4babd73ef7fb082c7ff8",
+    "semantic_hash": "c5f6837b963d4babd73ef7fb082c7ff8"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/test/setup.js": {
+    "mtime": 1779109645.8897293,
+    "ast_hash": "994c5bf3f0f8742b450d0ab09b0d6bb9",
+    "semantic_hash": "994c5bf3f0f8742b450d0ab09b0d6bb9"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/test/NotificationStream.test.js": {
+    "mtime": 1779109665.618761,
+    "ast_hash": "a3b00b6156d85689bf702666d280e158",
+    "semantic_hash": "a3b00b6156d85689bf702666d280e158"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/test/NotificationContext.test.jsx": {
+    "mtime": 1779109684.3087907,
+    "ast_hash": "3f33bfc59eeff3a35207eb6a842b791d",
+    "semantic_hash": "3f33bfc59eeff3a35207eb6a842b791d"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/test/NotificationBell.test.jsx": {
+    "mtime": 1779109714.1418364,
+    "ast_hash": "7dbc994bb2323cf190ed1948bf46a04d",
+    "semantic_hash": "7dbc994bb2323cf190ed1948bf46a04d"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/test/NotificationToast.test.jsx": {
+    "mtime": 1779109730.599861,
+    "ast_hash": "fd5412098a82b917b5ad89cf59c740a7",
+    "semantic_hash": "fd5412098a82b917b5ad89cf59c740a7"
+  },
+  "/home/ltt/Projects/habit_pet/monitoring/grafana/dashboards/api.json": {
+    "mtime": 1779133721.8513882,
+    "ast_hash": "d2556c97485387ed5ce0395561afe599",
+    "semantic_hash": "d2556c97485387ed5ce0395561afe599"
+  },
+  "/home/ltt/Projects/habit_pet/monitoring/grafana/dashboards/business.json": {
+    "mtime": 1779133738.3486757,
+    "ast_hash": "d7cc54c3e28c425c3c70997c18ed4bc9",
+    "semantic_hash": "d7cc54c3e28c425c3c70997c18ed4bc9"
+  },
+  "/home/ltt/Projects/habit_pet/scripts/smoke-test.sh": {
+    "mtime": 1779195619.1977935,
+    "ast_hash": "2bdcd34fde148e7b5a21cf2257352f9c",
+    "semantic_hash": "2bdcd34fde148e7b5a21cf2257352f9c"
+  },
+  "/home/ltt/Projects/habit_pet/ngrok.yml": {
+    "mtime": 1779124695.1350057,
+    "ast_hash": "4124384cf955035fb94fd5efd5dc34ab",
+    "semantic_hash": "4124384cf955035fb94fd5efd5dc34ab"
+  },
+  "/home/ltt/Projects/habit_pet/docker-compose.staging.yml": {
+    "mtime": 1779195612.3275425,
+    "ast_hash": "8c583047c5b4846aa6c3a1c0490821df",
+    "semantic_hash": "8c583047c5b4846aa6c3a1c0490821df"
+  },
+  "/home/ltt/Projects/habit_pet/docker-compose.monitoring.yml": {
+    "mtime": 1779197249.9507208,
+    "ast_hash": "94643d7d4a682f5d52e419f0151d41fd",
+    "semantic_hash": "94643d7d4a682f5d52e419f0151d41fd"
+  },
+  "/home/ltt/Projects/habit_pet/docker-compose.yml": {
+    "mtime": 1779318550.6052635,
+    "ast_hash": "18891869bc72ccf6b560b786143d16f2",
+    "semantic_hash": "18891869bc72ccf6b560b786143d16f2"
+  },
+  "/home/ltt/Projects/habit_pet/CLAUDE.md": {
+    "mtime": 1779537317.1857212,
+    "ast_hash": "82efb97a359f5c7290bf2513d14686be",
+    "semantic_hash": "82efb97a359f5c7290bf2513d14686be"
+  },
+  "/home/ltt/Projects/habit_pet/backend/README.md": {
+    "mtime": 1768903176.283953,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "/home/ltt/Projects/habit_pet/backend/tree.txt": {
+    "mtime": 1776989058.2397373,
+    "ast_hash": "f25cf362b236bd330032fcae1622524d",
+    "semantic_hash": "f25cf362b236bd330032fcae1622524d"
+  },
+  "/home/ltt/Projects/habit_pet/backend/requirements.txt": {
+    "mtime": 1779312982.2407475,
+    "ast_hash": "c7f11c5ba1859990ce83e19021a83a1d",
+    "semantic_hash": "c7f11c5ba1859990ce83e19021a83a1d"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_8f7e1016f2d37417_config_py.html": {
+    "mtime": 1778770107.6454148,
+    "ast_hash": "10b2c873650550d876666d82b9fcdf87",
+    "semantic_hash": "10b2c873650550d876666d82b9fcdf87"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_8f7e1016f2d37417_database_py.html": {
+    "mtime": 1778770107.647312,
+    "ast_hash": "7d71d1a2fac9458503837eeba8a88995",
+    "semantic_hash": "7d71d1a2fac9458503837eeba8a88995"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_ccd9acbb86f89564___init___py.html": {
+    "mtime": 1778770107.6481073,
+    "ast_hash": "331045a71de803992829bc54bbf7e438",
+    "semantic_hash": "331045a71de803992829bc54bbf7e438"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_ccd9acbb86f89564_base_exception_py.html": {
+    "mtime": 1778770107.6494424,
+    "ast_hash": "54a575b377953361205272c556c05950",
+    "semantic_hash": "54a575b377953361205272c556c05950"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_ccd9acbb86f89564_crud_exceptions_py.html": {
+    "mtime": 1778770107.6511538,
+    "ast_hash": "f98cb6470560710f63ac1e477cb01e06",
+    "semantic_hash": "f98cb6470560710f63ac1e477cb01e06"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_ccd9acbb86f89564_exception_handlers_py.html": {
+    "mtime": 1778770107.6522493,
+    "ast_hash": "68cf02cc25ef2ad2fbe0e21183a1a68e",
+    "semantic_hash": "68cf02cc25ef2ad2fbe0e21183a1a68e"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_ccd9acbb86f89564_service_exceptions_py.html": {
+    "mtime": 1778770107.6536736,
+    "ast_hash": "5ea0307afb501ac158dcf0978d36a39e",
+    "semantic_hash": "5ea0307afb501ac158dcf0978d36a39e"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_8f7e1016f2d37417_fastapi_py.html": {
+    "mtime": 1778770107.6549568,
+    "ast_hash": "2516a6f5d15cd452d56033fe1045d730",
+    "semantic_hash": "2516a6f5d15cd452d56033fe1045d730"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_e2405abfd7b16e4b___init___py.html": {
+    "mtime": 1778770107.6555848,
+    "ast_hash": "b170376fbfedfb4574c3ab467846d312",
+    "semantic_hash": "b170376fbfedfb4574c3ab467846d312"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_e2405abfd7b16e4b_api_keys_py.html": {
+    "mtime": 1778770107.6574893,
+    "ast_hash": "03e9a730b9abff6df80c75c98b773c2e",
+    "semantic_hash": "03e9a730b9abff6df80c75c98b773c2e"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_e2405abfd7b16e4b_base_py.html": {
+    "mtime": 1778770107.662098,
+    "ast_hash": "7494466045176f1ccad5a43364ed5c8a",
+    "semantic_hash": "7494466045176f1ccad5a43364ed5c8a"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_e2405abfd7b16e4b_goal_records_py.html": {
+    "mtime": 1778770107.6632404,
+    "ast_hash": "b98b6d171c7967415bb8d29d66236243",
+    "semantic_hash": "b98b6d171c7967415bb8d29d66236243"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_e2405abfd7b16e4b_goals_py.html": {
+    "mtime": 1778770107.664321,
+    "ast_hash": "a84f69409c2367f5190bcb2ed6bae87e",
+    "semantic_hash": "a84f69409c2367f5190bcb2ed6bae87e"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_e2405abfd7b16e4b_habit_records_py.html": {
+    "mtime": 1778770107.665398,
+    "ast_hash": "fc3b2b1f88f2aaeae6963c20d0dc9031",
+    "semantic_hash": "fc3b2b1f88f2aaeae6963c20d0dc9031"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_e2405abfd7b16e4b_habits_py.html": {
+    "mtime": 1778770107.666698,
+    "ast_hash": "3526da2f5f6bd6b1eace4b807a89f3af",
+    "semantic_hash": "3526da2f5f6bd6b1eace4b807a89f3af"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_e2405abfd7b16e4b_notifications_py.html": {
+    "mtime": 1778770107.6674895,
+    "ast_hash": "b139e63ec5544f2cf0c191afaf5125b8",
+    "semantic_hash": "b139e63ec5544f2cf0c191afaf5125b8"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_e2405abfd7b16e4b_router_factory_py.html": {
+    "mtime": 1778770107.6723545,
+    "ast_hash": "249e259a8e8bb5cb5adfcb7b21c02d40",
+    "semantic_hash": "249e259a8e8bb5cb5adfcb7b21c02d40"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_e2405abfd7b16e4b_routers_py.html": {
+    "mtime": 1778770107.673096,
+    "ast_hash": "94aed23570c4d247e6ef4bad293e9afe",
+    "semantic_hash": "94aed23570c4d247e6ef4bad293e9afe"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_e2405abfd7b16e4b_users_py.html": {
+    "mtime": 1778770107.6770482,
+    "ast_hash": "b21e53a2a866c47a5ff44399d4345417",
+    "semantic_hash": "b21e53a2a866c47a5ff44399d4345417"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_6c0e4b930745278b_api_key_py.html": {
+    "mtime": 1778770107.679228,
+    "ast_hash": "5073176adf022c38e702dd4dc8a30528",
+    "semantic_hash": "5073176adf022c38e702dd4dc8a30528"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_6c0e4b930745278b_enums_py.html": {
+    "mtime": 1778770107.6811657,
+    "ast_hash": "130ae41610bfa9f60f6d448c1a51832a",
+    "semantic_hash": "130ae41610bfa9f60f6d448c1a51832a"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_6c0e4b930745278b_goal_py.html": {
+    "mtime": 1778770107.6836457,
+    "ast_hash": "2e0546e67ee93c60802823bae284f858",
+    "semantic_hash": "2e0546e67ee93c60802823bae284f858"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_6c0e4b930745278b_goal_record_py.html": {
+    "mtime": 1778770107.685885,
+    "ast_hash": "81c3600aa1c578885e5220690d147ed0",
+    "semantic_hash": "81c3600aa1c578885e5220690d147ed0"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_6c0e4b930745278b_habit_py.html": {
+    "mtime": 1778770107.6883664,
+    "ast_hash": "b5efa8d11ed3b1e67d5aead28cb16d4f",
+    "semantic_hash": "b5efa8d11ed3b1e67d5aead28cb16d4f"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_6c0e4b930745278b_habit_record_py.html": {
+    "mtime": 1778770107.6904435,
+    "ast_hash": "97d92aba317ce73df13d4923f1261c80",
+    "semantic_hash": "97d92aba317ce73df13d4923f1261c80"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_6c0e4b930745278b_notification_py.html": {
+    "mtime": 1778770107.6929452,
+    "ast_hash": "a667821b64ba36ba1deabbd1ff04d06e",
+    "semantic_hash": "a667821b64ba36ba1deabbd1ff04d06e"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_6c0e4b930745278b_user_py.html": {
+    "mtime": 1778770107.6954482,
+    "ast_hash": "8f6a9e74e1b6bfa09899531c72c277a2",
+    "semantic_hash": "8f6a9e74e1b6bfa09899531c72c277a2"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_6549c0330f733809___init___py.html": {
+    "mtime": 1778770107.6964297,
+    "ast_hash": "c0fb3b1313b9dc20f2cda916b66705d8",
+    "semantic_hash": "c0fb3b1313b9dc20f2cda916b66705d8"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_6549c0330f733809_auth_py.html": {
+    "mtime": 1778770107.6980894,
+    "ast_hash": "69695f609c79c946fb7ce8ed61cfa6b4",
+    "semantic_hash": "69695f609c79c946fb7ce8ed61cfa6b4"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_b1fa7c5421b9e837___init___py.html": {
+    "mtime": 1778770107.6993778,
+    "ast_hash": "aaa1a1de9b4b30aa9999ba5794e87ed5",
+    "semantic_hash": "aaa1a1de9b4b30aa9999ba5794e87ed5"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_b1fa7c5421b9e837_api_keys_crud_py.html": {
+    "mtime": 1778770107.7005856,
+    "ast_hash": "25bd2256eb410b5a04ec27629cb1fc30",
+    "semantic_hash": "25bd2256eb410b5a04ec27629cb1fc30"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_b1fa7c5421b9e837_goal_records_crud_py.html": {
+    "mtime": 1778770107.7020383,
+    "ast_hash": "1a04432612a4c6204401caa11f0c2f0a",
+    "semantic_hash": "1a04432612a4c6204401caa11f0c2f0a"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_b1fa7c5421b9e837_goals_crud_py.html": {
+    "mtime": 1778770107.7033052,
+    "ast_hash": "0c0cf4d08ee18e8c22a7ba02804c12d6",
+    "semantic_hash": "0c0cf4d08ee18e8c22a7ba02804c12d6"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_b1fa7c5421b9e837_habit_records_crud_py.html": {
+    "mtime": 1778770107.7045581,
+    "ast_hash": "ee93f94a1e67d91b0b2c6fe17275efb7",
+    "semantic_hash": "ee93f94a1e67d91b0b2c6fe17275efb7"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_b1fa7c5421b9e837_habits_crud_py.html": {
+    "mtime": 1778770107.7054904,
+    "ast_hash": "de6ccc30875b9692751441f2b321ee80",
+    "semantic_hash": "de6ccc30875b9692751441f2b321ee80"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_b1fa7c5421b9e837_notifications_crud_py.html": {
+    "mtime": 1778770107.706986,
+    "ast_hash": "87fd2289b770c1629c2a3fec030769ed",
+    "semantic_hash": "87fd2289b770c1629c2a3fec030769ed"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_b1fa7c5421b9e837_users_crud_py.html": {
+    "mtime": 1778770107.7081518,
+    "ast_hash": "9e2a1ae51a1cb0d66f8af72c83fe6086",
+    "semantic_hash": "9e2a1ae51a1cb0d66f8af72c83fe6086"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_6549c0330f733809_system_py.html": {
+    "mtime": 1778770107.709902,
+    "ast_hash": "7d2394ea56f64389bd75f9b6238e1410",
+    "semantic_hash": "7d2394ea56f64389bd75f9b6238e1410"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_c0f67d75e686303c_api_keys_py.html": {
+    "mtime": 1778770107.7125149,
+    "ast_hash": "6bf5ef0c05f72d35c244c9b456713582",
+    "semantic_hash": "6bf5ef0c05f72d35c244c9b456713582"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_c0f67d75e686303c_goal_records_py.html": {
+    "mtime": 1778770107.7145846,
+    "ast_hash": "4158c13aa89525d18a9b6043bcf77c87",
+    "semantic_hash": "4158c13aa89525d18a9b6043bcf77c87"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_c0f67d75e686303c_goals_py.html": {
+    "mtime": 1778770107.7175133,
+    "ast_hash": "2b38e026796251e79ea987df2a4996e5",
+    "semantic_hash": "2b38e026796251e79ea987df2a4996e5"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_c0f67d75e686303c_habit_records_py.html": {
+    "mtime": 1778770107.719796,
+    "ast_hash": "c4b855a19ed998520dd93f6aa7983f83",
+    "semantic_hash": "c4b855a19ed998520dd93f6aa7983f83"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_c0f67d75e686303c_habits_py.html": {
+    "mtime": 1778770107.7225664,
+    "ast_hash": "21703ed68b95460bf279d38cded128b5",
+    "semantic_hash": "21703ed68b95460bf279d38cded128b5"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_c0f67d75e686303c_notifications_py.html": {
+    "mtime": 1778770107.7255006,
+    "ast_hash": "cb085b86ef05f7add89263166a730559",
+    "semantic_hash": "cb085b86ef05f7add89263166a730559"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_c0f67d75e686303c_users_py.html": {
+    "mtime": 1778770107.7290058,
+    "ast_hash": "49f3502147c64689ff6e2028ade23ff4",
+    "semantic_hash": "49f3502147c64689ff6e2028ade23ff4"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/z_a258ef236d0ca31c_auth_service_py.html": {
+    "mtime": 1778770107.7317743,
+    "ast_hash": "17a2302871e2f298baaa6be8bdb8014d",
+    "semantic_hash": "17a2302871e2f298baaa6be8bdb8014d"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/index.html": {
+    "mtime": 1778770107.7333236,
+    "ast_hash": "8c88726a221db72bc036f4aa69666edf",
+    "semantic_hash": "8c88726a221db72bc036f4aa69666edf"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/function_index.html": {
+    "mtime": 1778770107.741701,
+    "ast_hash": "07beb17c1f8ea42b50d1bea2841c8077",
+    "semantic_hash": "07beb17c1f8ea42b50d1bea2841c8077"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/class_index.html": {
+    "mtime": 1778770107.745645,
+    "ast_hash": "ae095bc72ae2d9c2dcda2d9c30dc2d10",
+    "semantic_hash": "ae095bc72ae2d9c2dcda2d9c30dc2d10"
+  },
+  "/home/ltt/Projects/habit_pet/docs/mkdocs.yml": {
+    "mtime": 1779226338.6807644,
+    "ast_hash": "5e2bfb245a09c282b5f4f98ddcc4f9dc",
+    "semantic_hash": "5e2bfb245a09c282b5f4f98ddcc4f9dc"
+  },
+  "/home/ltt/Projects/habit_pet/docs/pages/tech-stack.md": {
+    "mtime": 1779113212.764441,
+    "ast_hash": "bb5fa6d8abd5705e2b033a4c655189ae",
+    "semantic_hash": "bb5fa6d8abd5705e2b033a4c655189ae"
+  },
+  "/home/ltt/Projects/habit_pet/docs/pages/contributing.md": {
+    "mtime": 1779224214.5261047,
+    "ast_hash": "d08eb8317668dcf5658c7fcacc0e2696",
+    "semantic_hash": "d08eb8317668dcf5658c7fcacc0e2696"
+  },
+  "/home/ltt/Projects/habit_pet/docs/pages/index.md": {
+    "mtime": 1779224281.2278707,
+    "ast_hash": "59bd8a5f7d84e232a1aec749e179ad73",
+    "semantic_hash": "59bd8a5f7d84e232a1aec749e179ad73"
+  },
+  "/home/ltt/Projects/habit_pet/docs/pages/background-tasks.md": {
+    "mtime": 1779224313.0726843,
+    "ast_hash": "fb4f841dfe86d6c9efd9fe77e393d18d",
+    "semantic_hash": "fb4f841dfe86d6c9efd9fe77e393d18d"
+  },
+  "/home/ltt/Projects/habit_pet/docs/pages/runbook.md": {
+    "mtime": 1779225456.3855183,
+    "ast_hash": "9b89ae9c4d71d6be1f5a057cb44d6d0f",
+    "semantic_hash": "9b89ae9c4d71d6be1f5a057cb44d6d0f"
+  },
+  "/home/ltt/Projects/habit_pet/docs/pages/ci-cd.md": {
+    "mtime": 1779225634.3385515,
+    "ast_hash": "2f43137d137e694d76048be0706cbe8d",
+    "semantic_hash": "2f43137d137e694d76048be0706cbe8d"
+  },
+  "/home/ltt/Projects/habit_pet/docs/pages/observability.md": {
+    "mtime": 1779225691.8971634,
+    "ast_hash": "f853ebe46c3e62ca4565aaab63ef5126",
+    "semantic_hash": "f853ebe46c3e62ca4565aaab63ef5126"
+  },
+  "/home/ltt/Projects/habit_pet/docs/pages/frontend.md": {
+    "mtime": 1779225760.418146,
+    "ast_hash": "7a451a72df5f09aecf54cbcdf6b147d4",
+    "semantic_hash": "7a451a72df5f09aecf54cbcdf6b147d4"
+  },
+  "/home/ltt/Projects/habit_pet/docs/pages/nginx.md": {
+    "mtime": 1779225763.8373365,
+    "ast_hash": "dac62a2a9265e1cf99bdbee0bf459893",
+    "semantic_hash": "dac62a2a9265e1cf99bdbee0bf459893"
+  },
+  "/home/ltt/Projects/habit_pet/docs/pages/api-reference.md": {
+    "mtime": 1779318550.6052635,
+    "ast_hash": "2b91b2c012a0dd2f3ccbc2fa6d51972a",
+    "semantic_hash": "2b91b2c012a0dd2f3ccbc2fa6d51972a"
+  },
+  "/home/ltt/Projects/habit_pet/docs/pages/architecture.md": {
+    "mtime": 1779318550.6052635,
+    "ast_hash": "531e791e9d83c1beacdabfd77672f7d4",
+    "semantic_hash": "531e791e9d83c1beacdabfd77672f7d4"
+  },
+  "/home/ltt/Projects/habit_pet/docs/pages/configuration.md": {
+    "mtime": 1779318550.6052635,
+    "ast_hash": "ee7f960879a99f1188812be06d283cbc",
+    "semantic_hash": "ee7f960879a99f1188812be06d283cbc"
+  },
+  "/home/ltt/Projects/habit_pet/docs/pages/security.md": {
+    "mtime": 1779318550.6052635,
+    "ast_hash": "063da2ea322ddd9982b6322baa43a1df",
+    "semantic_hash": "063da2ea322ddd9982b6322baa43a1df"
+  },
+  "/home/ltt/Projects/habit_pet/docs/pages/sessions.md": {
+    "mtime": 1779318550.6052635,
+    "ast_hash": "a0650934803f1b9569b9c91b5d332e57",
+    "semantic_hash": "a0650934803f1b9569b9c91b5d332e57"
+  },
+  "/home/ltt/Projects/habit_pet/docs/pages/data-models.md": {
+    "mtime": 1779365514.5313144,
+    "ast_hash": "3f4ae85d3cf0a6e409ccf6ca15f813fd",
+    "semantic_hash": "3f4ae85d3cf0a6e409ccf6ca15f813fd"
+  },
+  "/home/ltt/Projects/habit_pet/docs/pages/testing.md": {
+    "mtime": 1779365545.4752367,
+    "ast_hash": "5ed220dab57811a29eb6c713980542c7",
+    "semantic_hash": "5ed220dab57811a29eb6c713980542c7"
+  },
+  "/home/ltt/Projects/habit_pet/docs/pages/migrations.md": {
+    "mtime": 1779366157.9294925,
+    "ast_hash": "419d0129233821af8785424b32d7e9be",
+    "semantic_hash": "419d0129233821af8785424b32d7e9be"
+  },
+  "/home/ltt/Projects/habit_pet/docs/pages/getting-started.md": {
+    "mtime": 1779366162.948464,
+    "ast_hash": "7c0f998336a4aedd7b8ae525426e39e7",
+    "semantic_hash": "7c0f998336a4aedd7b8ae525426e39e7"
+  },
+  "/home/ltt/Projects/habit_pet/docs/pages/server-setup.md": {
+    "mtime": 1779366254.7939277,
+    "ast_hash": "dc32c24e38104efdbc549e6951c8bb55",
+    "semantic_hash": "dc32c24e38104efdbc549e6951c8bb55"
+  },
+  "/home/ltt/Projects/habit_pet/docs/pages/kubernetes.md": {
+    "mtime": 1779366266.512858,
+    "ast_hash": "efabd9a6442136aed88de0c833e960e8",
+    "semantic_hash": "efabd9a6442136aed88de0c833e960e8"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/README.md": {
+    "mtime": 1768904114.5350235,
+    "ast_hash": "3f01850e9fce601d04d6dba39204c1d8",
+    "semantic_hash": "3f01850e9fce601d04d6dba39204c1d8"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/index.html": {
+    "mtime": 1778772692.5581558,
+    "ast_hash": "2fd5a76d437f870bd094a1c530424173",
+    "semantic_hash": "2fd5a76d437f870bd094a1c530424173"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/design.md": {
+    "mtime": 1778772972.762115,
+    "ast_hash": "1692554d9e62b5ea82f3991a7adb4bba",
+    "semantic_hash": "1692554d9e62b5ea82f3991a7adb4bba"
+  },
+  "/home/ltt/Projects/habit_pet/k8s/base/namespace.yaml": {
+    "mtime": 1779132392.2428095,
+    "ast_hash": "e6002beeed1fd5dc73a2c463101a617b",
+    "semantic_hash": "e6002beeed1fd5dc73a2c463101a617b"
+  },
+  "/home/ltt/Projects/habit_pet/k8s/base/configmap.yaml": {
+    "mtime": 1779132393.1378314,
+    "ast_hash": "c186d56dce5da969a0d7e6ce1defb840",
+    "semantic_hash": "c186d56dce5da969a0d7e6ce1defb840"
+  },
+  "/home/ltt/Projects/habit_pet/k8s/base/ingress.yaml": {
+    "mtime": 1779221929.358354,
+    "ast_hash": "830b0cc1adf51c48c992fe96be15eb80",
+    "semantic_hash": "830b0cc1adf51c48c992fe96be15eb80"
+  },
+  "/home/ltt/Projects/habit_pet/k8s/base/kustomization.yaml": {
+    "mtime": 1779221933.0415127,
+    "ast_hash": "c70e5b83d76cb1826cb3b7eebdc51295",
+    "semantic_hash": "c70e5b83d76cb1826cb3b7eebdc51295"
+  },
+  "/home/ltt/Projects/habit_pet/k8s/base/backend/service.yaml": {
+    "mtime": 1779132403.0850768,
+    "ast_hash": "2cdc1e4a8e163dbc79b8024b0ce7b4ae",
+    "semantic_hash": "2cdc1e4a8e163dbc79b8024b0ce7b4ae"
+  },
+  "/home/ltt/Projects/habit_pet/k8s/base/backend/deployment.yaml": {
+    "mtime": 1779196450.4044363,
+    "ast_hash": "655fb96a08d20631aa481ca6678185de",
+    "semantic_hash": "655fb96a08d20631aa481ca6678185de"
+  },
+  "/home/ltt/Projects/habit_pet/k8s/base/frontend/deployment.yaml": {
+    "mtime": 1779132406.9541721,
+    "ast_hash": "53068519070a5af24e546250ab2f7204",
+    "semantic_hash": "53068519070a5af24e546250ab2f7204"
+  },
+  "/home/ltt/Projects/habit_pet/k8s/base/frontend/service.yaml": {
+    "mtime": 1779132407.8481941,
+    "ast_hash": "dd81ab2fa29cee1a3fadfc835ac23e33",
+    "semantic_hash": "dd81ab2fa29cee1a3fadfc835ac23e33"
+  },
+  "/home/ltt/Projects/habit_pet/k8s/base/postgres/pvc.yaml": {
+    "mtime": 1779132411.6152868,
+    "ast_hash": "26787f268d9bc5c7f8f910d2893b9faf",
+    "semantic_hash": "26787f268d9bc5c7f8f910d2893b9faf"
+  },
+  "/home/ltt/Projects/habit_pet/k8s/base/postgres/statefulset.yaml": {
+    "mtime": 1779132415.0553715,
+    "ast_hash": "1443fe55699c813ca125863c84940411",
+    "semantic_hash": "1443fe55699c813ca125863c84940411"
+  },
+  "/home/ltt/Projects/habit_pet/k8s/base/postgres/service.yaml": {
+    "mtime": 1779132416.62741,
+    "ast_hash": "d7151feccec40e9419e263ba483a4676",
+    "semantic_hash": "d7151feccec40e9419e263ba483a4676"
+  },
+  "/home/ltt/Projects/habit_pet/k8s/base/redis/pvc.yaml": {
+    "mtime": 1779132420.009493,
+    "ast_hash": "175fa6f199ab9afee7c7a3f7c9f95011",
+    "semantic_hash": "175fa6f199ab9afee7c7a3f7c9f95011"
+  },
+  "/home/ltt/Projects/habit_pet/k8s/base/redis/deployment.yaml": {
+    "mtime": 1779132422.8795636,
+    "ast_hash": "b4e797cdd7d47ab39272ad5fa8aaf539",
+    "semantic_hash": "b4e797cdd7d47ab39272ad5fa8aaf539"
+  },
+  "/home/ltt/Projects/habit_pet/k8s/base/redis/service.yaml": {
+    "mtime": 1779132423.5865808,
+    "ast_hash": "0a35b7d3e2af01a2a173e8b2c9c4a9dc",
+    "semantic_hash": "0a35b7d3e2af01a2a173e8b2c9c4a9dc"
+  },
+  "/home/ltt/Projects/habit_pet/k8s/base/celery/worker-deployment.yaml": {
+    "mtime": 1779132428.7017062,
+    "ast_hash": "879c13b702480450731c5b05ddfbac44",
+    "semantic_hash": "879c13b702480450731c5b05ddfbac44"
+  },
+  "/home/ltt/Projects/habit_pet/k8s/base/celery/beat-deployment.yaml": {
+    "mtime": 1779132430.9287608,
+    "ast_hash": "972ddff25255f3a0a950588be579907b",
+    "semantic_hash": "972ddff25255f3a0a950588be579907b"
+  },
+  "/home/ltt/Projects/habit_pet/k8s/base/monitoring/kube-state-metrics.yaml": {
+    "mtime": 1779133779.7594047,
+    "ast_hash": "d3d4104699cbf84308ae1738599d8f7e",
+    "semantic_hash": "d3d4104699cbf84308ae1738599d8f7e"
+  },
+  "/home/ltt/Projects/habit_pet/k8s/base/monitoring/prometheus.yaml": {
+    "mtime": 1779133785.6805096,
+    "ast_hash": "67471d676701f8ffac21aa50c4e7eb5b",
+    "semantic_hash": "67471d676701f8ffac21aa50c4e7eb5b"
+  },
+  "/home/ltt/Projects/habit_pet/k8s/base/monitoring/grafana.yaml": {
+    "mtime": 1779133791.8396192,
+    "ast_hash": "264d78b106d3da11b4dc04570a3a241c",
+    "semantic_hash": "264d78b106d3da11b4dc04570a3a241c"
+  },
+  "/home/ltt/Projects/habit_pet/k8s/base/monitoring/loki.yaml": {
+    "mtime": 1779133799.9877644,
+    "ast_hash": "e3f8ed70308d71b74865fdcdd823d572",
+    "semantic_hash": "e3f8ed70308d71b74865fdcdd823d572"
+  },
+  "/home/ltt/Projects/habit_pet/k8s/base/monitoring/jaeger.yaml": {
+    "mtime": 1779133812.5239882,
+    "ast_hash": "40df172f8bb9701e00e81bec5f037480",
+    "semantic_hash": "40df172f8bb9701e00e81bec5f037480"
+  },
+  "/home/ltt/Projects/habit_pet/k8s/base/monitoring/kustomization.yaml": {
+    "mtime": 1779133812.62099,
+    "ast_hash": "51df6b85a6799f6a057e061001c6609d",
+    "semantic_hash": "51df6b85a6799f6a057e061001c6609d"
+  },
+  "/home/ltt/Projects/habit_pet/k8s/base/cert-manager/cluster-issuer-staging.yaml": {
+    "mtime": 1779221916.3587875,
+    "ast_hash": "c57df608aaf332aea400f3de8a5b96b2",
+    "semantic_hash": "c57df608aaf332aea400f3de8a5b96b2"
+  },
+  "/home/ltt/Projects/habit_pet/k8s/base/cert-manager/cluster-issuer-prod.yaml": {
+    "mtime": 1779221917.5248387,
+    "ast_hash": "2bcbc1d012412b1476a574365a3a54e2",
+    "semantic_hash": "2bcbc1d012412b1476a574365a3a54e2"
+  },
+  "/home/ltt/Projects/habit_pet/k8s/base/cert-manager/kustomization.yaml": {
+    "mtime": 1779221918.261871,
+    "ast_hash": "8d854cddae1eb9e27211b39ad9590eb9",
+    "semantic_hash": "8d854cddae1eb9e27211b39ad9590eb9"
+  },
+  "/home/ltt/Projects/habit_pet/k8s/overlays/staging/namespace-staging.yaml": {
+    "mtime": 1779132455.3693576,
+    "ast_hash": "d8e4c7da9591f880ac7daf97bb405cfb",
+    "semantic_hash": "d8e4c7da9591f880ac7daf97bb405cfb"
+  },
+  "/home/ltt/Projects/habit_pet/k8s/overlays/staging/kustomization.yaml": {
+    "mtime": 1779318550.6022632,
+    "ast_hash": "a5aa2f2a7ad6369596841a9a1347898f",
+    "semantic_hash": "a5aa2f2a7ad6369596841a9a1347898f"
+  },
+  "/home/ltt/Projects/habit_pet/k8s/overlays/staging/patches/backend-replicas.yaml": {
+    "mtime": 1779132445.7701235,
+    "ast_hash": "9400bb8190026d77e8111f5a751a5cd1",
+    "semantic_hash": "9400bb8190026d77e8111f5a751a5cd1"
+  },
+  "/home/ltt/Projects/habit_pet/k8s/overlays/staging/patches/celery-worker-replicas.yaml": {
+    "mtime": 1779132446.5561426,
+    "ast_hash": "565c74c619b723a738442d87f0b1df62",
+    "semantic_hash": "565c74c619b723a738442d87f0b1df62"
+  },
+  "/home/ltt/Projects/habit_pet/k8s/overlays/staging/patches/postgres-storage.yaml": {
+    "mtime": 1779132447.4171636,
+    "ast_hash": "d17752adf76fcd6fb449e75e8fac25d0",
+    "semantic_hash": "d17752adf76fcd6fb449e75e8fac25d0"
+  },
+  "/home/ltt/Projects/habit_pet/k8s/argocd/application.yaml": {
+    "mtime": 1779196453.061535,
+    "ast_hash": "c6b5d2dda1169d04c5c77b255a0c5e5d",
+    "semantic_hash": "c6b5d2dda1169d04c5c77b255a0c5e5d"
+  },
+  "/home/ltt/Projects/habit_pet/monitoring/prometheus/prometheus.yml": {
+    "mtime": 1779133687.8268006,
+    "ast_hash": "39b81674e664b3b9c94102d0fb375a27",
+    "semantic_hash": "39b81674e664b3b9c94102d0fb375a27"
+  },
+  "/home/ltt/Projects/habit_pet/monitoring/prometheus/rules/alerts.yml": {
+    "mtime": 1779133692.7238848,
+    "ast_hash": "35f6892aa14d26cab02b134982fae3ca",
+    "semantic_hash": "35f6892aa14d26cab02b134982fae3ca"
+  },
+  "/home/ltt/Projects/habit_pet/monitoring/grafana/provisioning/datasources/datasources.yml": {
+    "mtime": 1779133698.601986,
+    "ast_hash": "358b63dba294f1a4bd03e22194b23fc3",
+    "semantic_hash": "358b63dba294f1a4bd03e22194b23fc3"
+  },
+  "/home/ltt/Projects/habit_pet/monitoring/grafana/provisioning/dashboards/dashboards.yml": {
+    "mtime": 1779133698.7719889,
+    "ast_hash": "76ccf885359246335b80a0e0177fa7e7",
+    "semantic_hash": "76ccf885359246335b80a0e0177fa7e7"
+  },
+  "/home/ltt/Projects/habit_pet/monitoring/loki/loki-config.yml": {
+    "mtime": 1779133744.0927763,
+    "ast_hash": "d0bc2755843f7f399c4086103803cdcc",
+    "semantic_hash": "d0bc2755843f7f399c4086103803cdcc"
+  },
+  "/home/ltt/Projects/habit_pet/monitoring/promtail/promtail-config.yml": {
+    "mtime": 1779133747.6888392,
+    "ast_hash": "d36ad48f62fa5e2765907785679ce65a",
+    "semantic_hash": "d36ad48f62fa5e2765907785679ce65a"
+  },
+  "/home/ltt/Projects/habit_pet/monitoring/otel-collector/config.yml": {
+    "mtime": 1779133750.1648827,
+    "ast_hash": "6a7c152620af55a438ce02ea9c81fdc3",
+    "semantic_hash": "6a7c152620af55a438ce02ea9c81fdc3"
+  },
+  "/home/ltt/Projects/habit_pet/.github/dependabot.yml": {
+    "mtime": 1779221978.0573843,
+    "ast_hash": "6f6b290640e6597fcbc1a209f389c2b5",
+    "semantic_hash": "6f6b290640e6597fcbc1a209f389c2b5"
+  },
+  "/home/ltt/Projects/habit_pet/.github/workflows/ci-cd.yml": {
+    "mtime": 1779314502.4622877,
+    "ast_hash": "713fe89e6e530c2da7e8669a5ac8cccd",
+    "semantic_hash": "713fe89e6e530c2da7e8669a5ac8cccd"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/keybd_closed_cb_900cfef5.png": {
+    "mtime": 1778770107.641765,
+    "ast_hash": "8285ae9f3a2652fbb7ffb8575590d91f",
+    "semantic_hash": "8285ae9f3a2652fbb7ffb8575590d91f"
+  },
+  "/home/ltt/Projects/habit_pet/backend/htmlcov/favicon_32_cb_c827f16f.png": {
+    "mtime": 1778770107.641791,
+    "ast_hash": "fe1c45ede5eaa2eaa3aff71f210afb26",
+    "semantic_hash": "fe1c45ede5eaa2eaa3aff71f210afb26"
+  },
+  "/home/ltt/Projects/habit_pet/docs/pages/assets/logo.svg": {
+    "mtime": 1779224344.1914625,
+    "ast_hash": "fd9668ba620013193d8ec76d4aca1663",
+    "semantic_hash": "fd9668ba620013193d8ec76d4aca1663"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/public/vite.svg": {
+    "mtime": 1768904114.535377,
+    "ast_hash": "8e3a10e157f75ada21ab742c022d5430",
+    "semantic_hash": "8e3a10e157f75ada21ab742c022d5430"
+  },
+  "/home/ltt/Projects/habit_pet/frontend/src/assets/react.svg": {
+    "mtime": 1768904114.550642,
+    "ast_hash": "f0402b67b6ce880f65666bb49e841696",
+    "semantic_hash": "f0402b67b6ce880f65666bb49e841696"
+  }
+}

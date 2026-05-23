@@ -1,0 +1,1 @@
+{"nodes": [{"id": "base_configmap_habit_pet_config", "label": "ConfigMap: habit-pet-config", "file_type": "document", "source_file": "k8s/base/configmap.yaml", "source_location": "metadata.name=habit-pet-config", "source_url": null, "captured_at": null, "author": null, "contributor": null}], "edges": [], "hyperedges": []}

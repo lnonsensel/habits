@@ -1,0 +1,1 @@
+{"nodes": [{"id": "cert_manager_cluster_issuer_prod_letsencrypt_prod", "label": "ClusterIssuer: letsencrypt-prod", "file_type": "document", "source_file": "k8s/base/cert-manager/cluster-issuer-prod.yaml", "source_location": "metadata.name=letsencrypt-prod", "source_url": null, "captured_at": null, "author": null, "contributor": null}], "edges": [], "hyperedges": []}

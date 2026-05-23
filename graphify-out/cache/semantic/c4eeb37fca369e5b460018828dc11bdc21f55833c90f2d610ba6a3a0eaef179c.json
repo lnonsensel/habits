@@ -1,0 +1,1 @@
+{"nodes": [{"id": "staging_namespace_staging_namespace", "label": "Staging Namespace (habit-pet-staging)", "file_type": "document", "source_file": "k8s/overlays/staging/namespace-staging.yaml", "source_location": "line 1-5", "source_url": null, "captured_at": null, "author": null, "contributor": null}], "edges": [], "hyperedges": []}

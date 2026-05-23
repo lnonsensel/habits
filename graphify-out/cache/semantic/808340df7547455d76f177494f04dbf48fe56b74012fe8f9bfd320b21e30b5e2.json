@@ -1,0 +1,1 @@
+{"nodes": [{"id": "base_namespace_habit_pet", "label": "Namespace: habit-pet", "file_type": "document", "source_file": "k8s/base/namespace.yaml", "source_location": "metadata.name=habit-pet", "source_url": null, "captured_at": null, "author": null, "contributor": null}], "edges": [], "hyperedges": []}

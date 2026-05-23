@@ -1,0 +1,1 @@
+{"nodes": [{"id": "loki_config_loki_server", "label": "Loki Log Aggregation Server (port 3100)", "file_type": "document", "source_file": "monitoring/loki/loki-config.yml", "source_location": "line 1-44", "source_url": null, "captured_at": null, "author": null, "contributor": null}], "edges": [], "hyperedges": []}

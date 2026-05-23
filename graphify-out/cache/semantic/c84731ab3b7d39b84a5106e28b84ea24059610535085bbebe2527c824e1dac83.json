@@ -1,0 +1,1 @@
+{"nodes": [{"id": "routers_system", "label": "System Router (healthcheck, db healthcheck)", "file_type": "code", "source_file": "backend/app/routers/system.py", "source_location": "line 7", "source_url": null, "captured_at": null, "author": null, "contributor": null}], "edges": [], "hyperedges": []}
