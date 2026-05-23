@@ -85,7 +85,7 @@
 | `end_date` | DateTime(tz) | NOT NULL | Конец периода цели |
 | `target_value` | Numeric(255) | nullable | Целевое значение |
 | `created_at` | DateTime(tz) | NOT NULL, server_default=now() | |
-| `archived_at` | Time(tz) | nullable | ⚠️ Тип Time (не DateTime) |
+| `archived_at` | Time(tz) | nullable | ⚠️ Тип Time — не DateTime |
 
 ---
 
@@ -116,10 +116,10 @@
 | `event` | Enum | NOT NULL | Тип события |
 | `payload` | JSONB | nullable | Произвольные данные события |
 | `status` | Enum | NOT NULL, default PENDING | Статус доставки |
-| `scheduled_at` | Time(tz) | NOT NULL | ⚠️ Тип Time (не DateTime) |
-| `sent_at` | Time(tz) | nullable | ⚠️ Тип Time (не DateTime) |
+| `scheduled_at` | DateTime(tz) | NOT NULL | Дата и время отправки |
+| `sent_at` | DateTime(tz) | nullable | Дата и время фактической отправки |
 | `retry_count` | Integer | default 0 | Количество попыток доставки |
-| `created_at` | Time() | server_default=now() | ⚠️ Тип Time (не DateTime) |
+| `created_at` | DateTime(tz) | server_default=now() | |
 
 ---
 
@@ -134,9 +134,9 @@
 | `name` | String(255) | NOT NULL | Название ключа |
 | `key_hash` | String(255) | NOT NULL | SHA-256 хеш ключа |
 | `scopes` | JSONB | default {} | Права доступа |
-| `expires_at` | Time(tz) | nullable | ⚠️ Тип Time (не DateTime) |
-| `created_at` | Time(tz) | server_default=now() | ⚠️ Тип Time (не DateTime) |
-| `revoked_at` | Time(tz) | nullable | ⚠️ Тип Time (не DateTime) |
+| `expires_at` | DateTime(tz) | nullable | Дата истечения ключа |
+| `created_at` | DateTime(tz) | server_default=now() | |
+| `revoked_at` | DateTime(tz) | nullable | Дата отзыва ключа |
 
 ---
 
@@ -152,7 +152,7 @@
 | `context` | JSONB | nullable | Контекст события |
 | `ip` | String(255) | nullable | IP-адрес |
 | `user_agent` | String(255) | nullable | User-Agent |
-| `created_at` | Time(tz) | NOT NULL | ⚠️ Тип Time (не DateTime) |
+| `created_at` | DateTime(tz) | NOT NULL | |
 
 ---
 
@@ -213,25 +213,18 @@
 
 ## Известные ограничения
 
-!!! bug "Notification: `scheduled_at` и `sent_at` — тип `Time`"
-    Два поля в таблице `notifications` используют тип `Time` (только время суток) вместо `DateTime`:
-
-    - `scheduled_at` — `Time(timezone=True)` → хранит только `HH:MM:SS`, без даты
-    - `sent_at` — `Time(timezone=True)` → хранит только `HH:MM:SS`, без даты
-
-    **Последствие:** `cleanup_notifications` не может применить фильтр `created_at < now() - 30 days`
-    и удаляет **все** SENT-записи разом.
+!!! bug "Goal: `archived_at` — тип `Time`"
+    Поле `archived_at` в таблице `goals` хранит только время суток (`HH:MM:SS`), без даты.
+    На практике это не критично — мягкое удаление проверяется по факту наличия значения (`IS NOT NULL`),
+    а не по дате. Тем не менее тип некорректен и подлежит исправлению.
 
     **Исправление** через Alembic-миграцию:
     ```python
-    op.alter_column("notifications", "scheduled_at",
-                    type_=sa.DateTime(timezone=True))
-    op.alter_column("notifications", "sent_at",
+    op.alter_column("goals", "archived_at",
+                    existing_type=sa.Time(timezone=True),
                     type_=sa.DateTime(timezone=True))
     ```
 
-!!! note "Остальные временные поля — DateTime"
-    Согласно реальной Alembic-миграции (`632ab30163c5_initial_commit.py`), все остальные
-    временные поля используют `DateTime(timezone=True)`:
-    `APIKey.expires_at/created_at/revoked_at`, `AuditLog.created_at`,
-    `Goal.archived_at`, `Session.created_at/expires_at/revoked_at`.
+!!! success "Исправлено в миграции `cfc17320ce2d`"
+    Поля `Notification.scheduled_at/sent_at/created_at`, `APIKey.expires_at/created_at/revoked_at`
+    и `Session.expires_at/created_at/revoked_at` переведены с `Time` на `DateTime(timezone=True)`.

@@ -25,7 +25,8 @@ alembic/
 ├── env.py                   # точка входа, загружает модели
 ├── script.py.mako           # шаблон новых миграций
 └── versions/
-    └── 632ab30163c5_initial_commit.py   # начальная схема
+    ├── 632ab30163c5_initial_commit.py               # начальная схема
+    └── cfc17320ce2d_fix_time_to_datetime_fields.py  # Time → DateTime для api_keys, notifications, sessions
 ```
 
 Цепочка миграций выстраивается через `down_revision`:
@@ -76,7 +77,7 @@ alembic downgrade base
 
 ```bash
 alembic current
-# → 632ab30163c5 (head)
+# → cfc17320ce2d (head)
 ```
 
 ### История миграций

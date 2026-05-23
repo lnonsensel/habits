@@ -26,7 +26,8 @@ tests/
 ├── conftest.py              # global seed (random.seed)
 ├── fixtures/
 │   ├── __init__.py          # экспортирует все фикстуры
-│   ├── client.py            # client fixture (TestClient + fake Redis)
+│   ├── auth.py              # test_user, second_user — создают User в БД без JWT
+│   ├── client.py            # client (auth), unauth_client — TestClient + fake Redis
 │   ├── database.py          # postgres_container, db_engine, db_session
 │   └── redis.py             # fake_redis, redis_container
 ├── integration/             # HTTP E2E тесты
@@ -71,13 +72,20 @@ SQLAlchemy engine привязанный к `postgres_container`. Таблицы
 3. Переопределяет `get_session` dependency в FastAPI
 4. После теста — откатывает транзакцию (изоляция данных между тестами)
 
+### `test_user` / `second_user` (scope: function)
+
+Создают `User` напрямую в БД (без HTTP-запроса). `test_user` — основной пользователь; `second_user` — для тестов изоляции (проверить, что ресурс одного недоступен другому).
+
 ### `client` (scope: function)
 
-`TestClient` FastAPI с:
-- `fakeredis.aioredis.FakeRedis` вместо реального Redis (переопределяет `get_redis`)
-- `init_redis`/`close_redis` замоканы через `AsyncMock` (lifespan не трогает реальный Redis)
+`TestClient` FastAPI, аутентифицированный как `test_user`. Переопределяет:
+- `get_current_user` → `SimpleNamespace(id=test_user.id)` (без реального JWT)
+- `get_redis` → `FakeRedis` вместо реального Redis
+- `init_redis`/`close_redis` — замоканы через `AsyncMock`
 
-Каждый тест получает чистый Redis-стейт.
+### `unauth_client` (scope: function)
+
+`TestClient` без `get_current_user` override — используется для проверки, что защищённые эндпоинты возвращают `401 Unauthorized`.
 
 ### `fake_redis` (scope: function)
 
@@ -137,15 +145,15 @@ def test_email_channel_calls_send_email(patch_session):
 
 | Файл | Что тестирует | Тестов |
 |---|---|---|
-| `test_auth.py` | Регистрация, логин, валидация, rate limit | 14 |
-| `test_sse.py` | SSE publish, pub/sub, формат сообщений | 9 |
-| `test_users_crud.py` | CRUD пользователей | 11 |
-| `test_habits_crud.py` | CRUD привычек | 12 |
-| `test_goals_crud.py` | CRUD целей | 10 |
-| `test_habit_records_crud.py` | CRUD записей привычек | 10 |
-| `test_goal_records_crud.py` | CRUD записей целей | 10 |
-| `test_notifications_crud.py` | CRUD уведомлений | 10 |
-| `test_api_keys_crud.py` | CRUD API-ключей | 10 |
+| `test_auth.py` | Регистрация, логин, валидация, rate limit | 15 |
+| `test_sse.py` | SSE publish, pub/sub, auth, формат сообщений | 11 |
+| `test_users_crud.py` | CRUD пользователей, изоляция | 12 |
+| `test_habits_crud.py` | CRUD привычек, ownership, изоляция | 15 |
+| `test_goals_crud.py` | CRUD целей, изоляция | 11 |
+| `test_habit_records_crud.py` | CRUD записей привычек, изоляция | 13 |
+| `test_goal_records_crud.py` | CRUD записей целей, изоляция | 11 |
+| `test_notifications_crud.py` | CRUD уведомлений, datetime payload | 13 |
+| `test_api_keys_crud.py` | CRUD API-ключей, datetime payload | 13 |
 | `test_connection.py` | Redis auth с реальным сервером | 4 |
 | `test_cache.py` | CacheService | 10 |
 | `test_sessions.py` | SessionService | 8 |
@@ -153,7 +161,7 @@ def test_email_channel_calls_send_email(patch_session):
 | `test_rate_limit.py` | RateLimitService | 7 |
 | `test_send_notification.py` | send_notification task | 10 |
 | `test_periodic.py` | Периодические задачи | 28 |
-| **Итого** | | **168** |
+| **Итого** | | **186** |
 
 ## Важные паттерны
 

@@ -126,14 +126,32 @@ Internet
 
 ## Деплой
 
+!!! info "Все kubectl-команды выполняются локально"
+    После настройки kubeconfig (`~/.kube/config`) все команды `kubectl` запускаются
+    на локальной машине и отправляют запросы к API-серверу кластера по HTTPS.
+    На сервер через SSH ходить не нужно.
+
 ### Требования
 
 | Инструмент | Зачем |
 |---|---|
 | `kubectl` | CLI для управления кластером |
 | `kustomize` | Встроен в kubectl (`kubectl kustomize`) |
-| Кластер (minikube / kind / cloud) | Где запускаются поды |
+| Кластер (k3s / kubeadm / cloud) | Где запускаются поды |
 | Container registry | Откуда кластер тянет образы |
+
+### k3s vs kubeadm vs облако
+
+| | k3s | kubeadm | Cloud (GKE/EKS/DO) |
+|---|---|---|---|
+| Установка | `curl` | 8 шагов | кнопка/terraform |
+| CNI | встроен (Flannel) | нужно поставить | встроен |
+| LoadBalancer | нет | нет | автоматический |
+| StorageClass | local-path | нужно поставить | встроен |
+| Подходит для | один VPS / staging | multi-node / production | production с бюджетом |
+| Цена | только VPS | только VPS | VPS + оплата LB/диска |
+
+Полная инструкция по настройке k3s и kubeadm: [server-setup.md](server-setup.md).
 
 ### Локальное тестирование (minikube)
 

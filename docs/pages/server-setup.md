@@ -2,6 +2,12 @@
 
 Bootstrap-инструкция: от пустого VPS до состояния, когда `git push` автоматически деплоит новую версию в кластер.
 
+!!! info "Где выполняются команды"
+    **SSH на сервер нужен только для шага 1** (установка k3s и копирование kubeconfig).
+    Все остальные команды (`kubectl`, `make`, `argocd`) — на **локальной машине**.
+    После настройки kubeconfig `kubectl` отправляет запросы к API-серверу кластера по HTTPS —
+    прямо с вашего компьютера.
+
 ---
 
 ## Обзор процесса
@@ -76,12 +82,14 @@ sudo k3s kubectl get nodes
 
 ### Настроить kubeconfig на локальной машине
 
+На сервере вывести содержимое kubeconfig:
+
 ```bash
-# На сервере — скопировать kubeconfig
+# На сервере (SSH)
 sudo cat /etc/rancher/k3s/k3s.yaml
 ```
 
-Скопировать содержимое на локальную машину в `~/.kube/config`. Заменить `127.0.0.1` на публичный IP сервера:
+Скопировать вывод на **локальную машину** в `~/.kube/config`. Заменить `127.0.0.1` на публичный IP сервера:
 
 ```yaml
 clusters:
@@ -89,45 +97,103 @@ clusters:
     server: https://<ПУБЛИЧНЫЙ_IP>:6443   # ← заменить 127.0.0.1
 ```
 
-Проверить подключение с локальной машины:
+!!! note "Почему ~/.kube/config, а не внутри проекта?"
+    kubeconfig — это **учётные данные пользователя**, а не проекта. Один кластер обслуживает
+    несколько проектов, поэтому хранить kubeconfig в каждом репозитории — дублирование.
+    Кроме того, случайный `git add .` не должен закоммитить токены кластера.
+    Все `kubectl`-инструменты читают `~/.kube/config` автоматически без дополнительных флагов.
+
+    Если нужна изоляция по проекту — переопределите через переменную окружения:
+    ```bash
+    export KUBECONFIG=/path/to/project/.kube/config
+    kubectl get pods   # использует этот файл
+    ```
+
+После сохранения — проверить подключение с локальной машины:
 
 ```bash
+# Локально
 kubectl get nodes
-# NAME   STATUS   Ready
+# NAME   STATUS   ROLES                  AGE
+# vps    Ready    control-plane,master   2m
+```
+
+С этого момента **все команды kubectl выполняются локально** — они отправляют HTTP-запросы к `https://<IP>:6443` на сервере:
+
+```
+Локальная машина                    Сервер
+─────────────────                   ──────────────────────
+kubectl apply -f ...  ──HTTPS──►  k3s API :6443
+kubectl get pods      ──HTTPS──►  k3s API :6443
+helm install ...      ──HTTPS──►  k3s API :6443
 ```
 
 ---
 
 ## Шаг 2 — Установить Nginx Ingress Controller
 
+Все команды ниже — **с локальной машины**.
+
 ```bash
+# Применить манифест для baremetal (без облачного LoadBalancer)
 kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.12.0/deploy/static/provider/baremetal/deploy.yaml
 
-# Дождаться готовности
+# Дождаться готовности (блокирует терминал до Ready)
 kubectl wait --namespace ingress-nginx \
   --for=condition=ready pod \
   --selector=app.kubernetes.io/component=controller \
   --timeout=120s
 ```
 
-Получить NodePort для HTTPS (понадобится для DNS):
+Получить NodePort-порты:
 
 ```bash
 kubectl get svc -n ingress-nginx ingress-nginx-controller
-# TYPE       CLUSTER-IP     EXTERNAL-IP   PORT(S)
-# NodePort   10.43.x.x      <none>        80:3XXXX/TCP,443:3XXXX/TCP
+# TYPE       CLUSTER-IP   EXTERNAL-IP   PORT(S)
+# NodePort   10.43.x.x    <none>        80:31234/TCP,443:31567/TCP
+```
+
+!!! note "Что такое NodePort и почему EXTERNAL-IP = `<none>`?"
+    На VPS без облачного провайдера LoadBalancer не существует — Kubernetes не может
+    автоматически выделить публичный IP. Вместо этого используется **NodePort**:
+    Kubernetes пробрасывает случайный порт (30000–32767) прямо на IP сервера.
+
+    Запрос `http://<IP сервера>:31567` → Nginx Ingress → нужный сервис.
+
+    `EXTERNAL-IP = <none>` — это нормально для baremetal.
+
+### Пробросить стандартные порты 80/443 на NodePort
+
+Браузер по умолчанию ходит на порты 80/443. Чтобы не указывать NodePort в URL,
+настройте переадресацию на сервере через `iptables`:
+
+```bash
+# На сервере (SSH) — однократно
+# Узнать NodePorts из вывода команды выше (31234 и 31567 — примеры)
+HTTP_NODEPORT=31234
+HTTPS_NODEPORT=31567
+
+sudo iptables -t nat -A PREROUTING -p tcp --dport 80  -j REDIRECT --to-port $HTTP_NODEPORT
+sudo iptables -t nat -A PREROUTING -p tcp --dport 443 -j REDIRECT --to-port $HTTPS_NODEPORT
+
+# Сохранить правила (Ubuntu)
+sudo apt-get install -y iptables-persistent
+sudo netfilter-persistent save
+```
+
+Либо — назначить внешний IP напрямую сервису (k3s-специфичный способ):
+
+```bash
+# Локально — патч сервиса
+kubectl patch svc ingress-nginx-controller -n ingress-nginx \
+  -p '{"spec":{"externalIPs":["<ПУБЛИЧНЫЙ_IP>"]}}'
+# После этого Ingress слушает на портах 80/443 напрямую, без NodePort
 ```
 
 !!! note "Baremetal vs Cloud"
-    На облачных провайдерах (DigitalOcean, GKE, EKS) Ingress Controller получает `EXTERNAL-IP`
-    автоматически через LoadBalancer. На VPS/baremetal используется `NodePort` и IP самого сервера.
-
-    Для k3s с одним узлом можно вместо NodePort настроить HostNetwork:
-    ```bash
-    kubectl patch svc ingress-nginx-controller -n ingress-nginx \
-      -p '{"spec":{"externalIPs":["<ПУБЛИЧНЫЙ_IP>"]}}'
-    ```
-    После этого Ingress будет доступен напрямую на портах 80/443.
+    На облачных провайдерах (DigitalOcean Kubernetes, GKE, EKS) Ingress Controller
+    автоматически получает `EXTERNAL-IP` через облачный LoadBalancer — NodePort
+    и iptables-правила не нужны.
 
 ---
 
@@ -613,3 +679,136 @@ make seal-secrets
 git add k8s/base/sealed-secret.yaml && git commit -m "secrets: reseal for new cluster"
 git push
 ```
+
+---
+
+## Альтернатива: полноценный Kubernetes (kubeadm)
+
+k3s — это облегчённый дистрибутив K8s с батарейками в комплекте. Полноценный `kubeadm`-кластер даёт больше контроля, но требует больше ручной работы. Используйте его если:
+
+- нужен многоузловой кластер (несколько VPS)
+- требуется конкретная версия K8s без отклонений k3s
+- организационные требования запрещают сторонние дистрибутивы
+
+### Сравнение k3s и kubeadm
+
+| | k3s | kubeadm |
+|---|---|---|
+| Установка | одна команда `curl` | 5+ шагов вручную |
+| Встроенный CNI | Flannel | нет — нужно установить отдельно |
+| Встроенный Ingress | Traefik (мы отключаем) | нет |
+| Встроенный StorageClass | local-path (PVC из коробки) | нет — нужен provisioner |
+| Один узел | идеально | избыточно, но работает |
+| Несколько узлов | поддерживает | нативный сценарий |
+| kubeconfig | `/etc/rancher/k3s/k3s.yaml` | `/etc/kubernetes/admin.conf` |
+| Потребление RAM | ~300 MB | ~500 MB+ |
+
+### Установка kubeadm-кластера (один узел)
+
+**На сервере (SSH):**
+
+```bash
+# 1. Отключить swap (K8s требует)
+sudo swapoff -a
+sudo sed -i '/ swap / s/^/#/' /etc/fstab
+
+# 2. Включить нужные модули ядра
+cat <<EOF | sudo tee /etc/modules-load.d/k8s.conf
+overlay
+br_netfilter
+EOF
+sudo modprobe overlay && sudo modprobe br_netfilter
+
+# 3. Настроить sysctl
+cat <<EOF | sudo tee /etc/sysctl.d/k8s.conf
+net.bridge.bridge-nf-call-iptables  = 1
+net.bridge.bridge-nf-call-ip6tables = 1
+net.ipv4.ip_forward                 = 1
+EOF
+sudo sysctl --system
+
+# 4. Установить containerd (CRI)
+sudo apt-get update && sudo apt-get install -y containerd
+sudo mkdir -p /etc/containerd
+containerd config default | sudo tee /etc/containerd/config.toml
+sudo sed -i 's/SystemdCgroup = false/SystemdCgroup = true/' /etc/containerd/config.toml
+sudo systemctl restart containerd && sudo systemctl enable containerd
+
+# 5. Установить kubeadm, kubelet, kubectl
+sudo apt-get install -y apt-transport-https ca-certificates curl gpg
+curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.32/deb/Release.key \
+  | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.32/deb/ /' \
+  | sudo tee /etc/apt/sources.list.d/kubernetes.list
+sudo apt-get update
+sudo apt-get install -y kubelet kubeadm kubectl
+sudo apt-mark hold kubelet kubeadm kubectl
+
+# 6. Инициализировать кластер
+sudo kubeadm init \
+  --pod-network-cidr=10.244.0.0/16 \
+  --apiserver-advertise-address=<ПУБЛИЧНЫЙ_IP>
+
+# 7. Скопировать kubeconfig для root (на сервере)
+mkdir -p $HOME/.kube
+sudo cp /etc/kubernetes/admin.conf $HOME/.kube/config
+sudo chown $(id -u):$(id -g) $HOME/.kube/config
+
+# 8. Разрешить scheduling на single-node (убрать taint control-plane)
+kubectl taint nodes --all node-role.kubernetes.io/control-plane-
+```
+
+Вывести kubeconfig для локальной машины:
+
+```bash
+# На сервере
+sudo cat /etc/kubernetes/admin.conf
+```
+
+Скопировать на **локальную машину** в `~/.kube/config`, заменить `127.0.0.1` на публичный IP (та же процедура, что и для k3s).
+
+```bash
+# Локально — проверить подключение
+kubectl get nodes
+# NAME   STATUS     ROLES           AGE
+# vps    NotReady   control-plane   30s   ← NotReady до установки CNI
+```
+
+### Установить CNI (Flannel)
+
+Без CNI поды не могут общаться между собой — узел остаётся в `NotReady`:
+
+```bash
+# Локально
+kubectl apply -f https://github.com/flannel-io/flannel/releases/latest/download/kube-flannel.yml
+
+# Подождать ~30 секунд
+kubectl get nodes
+# NAME   STATUS   ROLES           AGE
+# vps    Ready    control-plane   2m   ← Ready после CNI
+```
+
+### Установить StorageClass (local-path)
+
+kubeadm не включает provisioner для PVC. Для staging достаточно Rancher Local Path:
+
+```bash
+# Локально
+kubectl apply -f https://raw.githubusercontent.com/rancher/local-path-provisioner/v0.0.30/deploy/local-path-storage.yaml
+
+# Сделать его StorageClass по умолчанию
+kubectl patch storageclass local-path \
+  -p '{"metadata":{"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'
+```
+
+### Дальнейшие шаги — как у k3s
+
+После установки CNI и StorageClass кластер ведёт себя идентично k3s.
+Продолжайте с **Шага 2** (Nginx Ingress Controller) этой инструкции — все команды те же.
+
+!!! tip "Добавить второй узел"
+    При `kubeadm init` в выводе будет команда вида:
+    ```bash
+    kubeadm join <IP>:6443 --token <token> --discovery-token-ca-cert-hash sha256:<hash>
+    ```
+    Выполните её на втором сервере — он автоматически войдёт в кластер как worker-узел.
